@@ -1,7 +1,8 @@
 # Forrás: https://eth-erd.hu/diosd-2027-2/
 # A forrásban a napok csak színnel vannak jelölve; a színeket program olvasta ki.
 # A január 1-jei gyűjtést január 2-án (szombaton) pótolják (https://eth-erd.hu/unnepi-jaratrend/).
-# A szelektívet két járat viszi, kéthetente szombaton. A naptár nem írja, melyik utcalistához melyik szombat tartozik, ezért a beállítás ezt kérdezi.
+# A 2027-es naptár nem írja, melyik utcalistához melyik szombat tartozik, ezért a beállítás a szelektívnél és az üvegnél is kérdezi.
+# Az üveg két csoportja (havi első és második üvegnap) az ÉTH térképének beosztását követi.
 town: Diósd
 year: 2027
 provider: ÉTH
@@ -30,7 +31,7 @@ collections:
       1: [18]
       2: [22]
 zonings:
-  - name: 'Szelektív és üveg: melyik szombaton'
+  - name: 'Szelektív: melyik szombaton'
     districts:
       - name: Január 9-től kéthetente
         collections:
@@ -48,20 +49,6 @@ zonings:
               10: [2, 16, 30]
               11: [13, 27]
               12: [11, 25]
-          uveg:
-            dates:
-              1: [9]
-              2: [6]
-              3: [6]
-              4: [3]
-              5: [1]
-              6: [12]
-              7: [10]
-              8: [7]
-              9: [4]
-              10: [2]
-              11: [13]
-              12: [11]
       - name: Január 16-tól kéthetente
         collections:
           szelektiv:
@@ -78,6 +65,26 @@ zonings:
               10: [9, 23]
               11: [6, 20]
               12: [4, 18]
+  - name: 'Üveg: a hónap melyik üvegnapján'
+    districts:
+      - name: Az elsőn (januárban 9-én)
+        collections:
+          uveg:
+            dates:
+              1: [9]
+              2: [6]
+              3: [6]
+              4: [3]
+              5: [1]
+              6: [5]
+              7: [3]
+              8: [7]
+              9: [4]
+              10: [2]
+              11: [6]
+              12: [4]
+      - name: A másodikon (januárban 16-án)
+        collections:
           uveg:
             dates:
               1: [16]
@@ -85,10 +92,10 @@ zonings:
               3: [13]
               4: [10]
               5: [8]
-              6: [5]
-              7: [3]
+              6: [12]
+              7: [10]
               8: [14]
               9: [11]
               10: [9]
-              11: [6]
-              12: [4]
+              11: [13]
+              12: [11]
