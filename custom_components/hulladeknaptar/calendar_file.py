@@ -21,7 +21,7 @@ WEEKDAYS = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "
 SECTION = re.compile(r"(.+?)\s*\((.+)\)")
 
 
-class _Loader(yaml.SafeLoader):
+class _Loader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):  # the fast one, where there is one
     """Refuses a key that is there twice; YAML would silently keep the last one."""
 
     def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Hashable, Any]:
