@@ -1,5 +1,6 @@
-"""The script that makes a calendar file, on a made-up calendar in the layout of MOHU Budapest."""
+"""The script that makes a calendar file, on made-up calendars in the layouts of MOHU Budapest and DTkH."""
 
+from datetime import date
 import importlib.util
 from pathlib import Path
 
@@ -77,3 +78,82 @@ def test_remarks():
 def test_not_understood(old, new):
     with pytest.raises(convert.NotUnderstood):
         convert.parse_mohu_budapest(TEXT.replace(old, new))
+
+
+DTKH = """2027. évi hulladéknaptár – Mintafalva
+Vegyes hulladékgyűjtési nap: {days}
+Szolgáltató elérhetősége: www.dtkh.hu
+"""
+HEADER = ["Településrész", "Hulladék típusa", *convert.MONTHS.split()]
+PAPER = ["", "papír", *["7"] * 2, *[""] * 10]
+OTHER = ["", "szelektív", *["21"] * 2, *[""] * 10]
+GREEN = ["", "zöldhulladék", "", "", "4, 18", *[""] * 9]
+
+
+def _dtkh(days, *rows):
+    data = convert.parse_dtkh(DTKH.format(days=days), [[HEADER, *rows]])
+    return TownCalendar.from_text(convert.dump(data))
+
+
+def test_dtkh_town():
+    calendar = _dtkh("Kedd", ["Mintafalva", *OTHER[1:]], GREEN)
+    assert (calendar.town, calendar.provider) == ("Mintafalva", "DTkH")
+    [zoning] = calendar.zonings
+    days = zoning.districts[0].days
+    assert list(days) == ["vegyes", "szelektiv", "zold"]
+    assert days["vegyes"][0] == date(2027, 1, 5)
+    assert days["zold"] == [date(2027, 3, 4), date(2027, 3, 18)]  # the empty months stay in their place
+
+
+def test_dtkh_only_trees_in_january():
+    text = DTKH.format(days="Kedd") + "A januári zöldhulladékgyűjtés során kizárólag a fenyőfákat szállítjuk el."
+    rows = [["Mintafalva", "zöldhulladék", "14", "11", *[""] * 10], ["", "fenyőgyűjtés", "14, 28", *[""] * 11]]
+    collections = convert.parse_dtkh(text, [[HEADER, *rows]])["collections"]
+    assert collections["zold"] == {"dates": {2: [11]}}
+    assert collections["fenyo"] == {"dates": {1: [14, 28]}}
+
+
+def test_dtkh_paper_apart():
+    calendar = _dtkh("Kedd", ["Mintafalva", *PAPER[1:]], OTHER)
+    assert calendar.zonings[0].districts[0].days["muanyag"][0] == date(2027, 1, 21)
+
+
+def test_dtkh_by_weekday():
+    [zoning] = _dtkh("Kedd, Szerda", ["Kedd", *OTHER[1:]], ["Szerda", *GREEN[1:]]).zonings
+    assert [(d.name, list(d.days)) for d in zoning.districts] == [
+        ("Kedd", ["vegyes", "szelektiv"]),
+        ("Szerda", ["vegyes", "zold"]),
+    ]
+
+
+def test_dtkh_by_part():
+    [zoning] = _dtkh("Mintafalva - Kedd Tópart - Hétfő", ["Mintafalva", *OTHER[1:]], ["Tópart", *GREEN[1:]]).zonings
+    assert [d.name for d in zoning.districts] == ["Mintafalva (kedd)", "Tópart (hétfő)"]
+
+
+def test_dtkh_only_the_general_waste_differs():
+    town, general = _dtkh("Kedd, Szerda", ["Mintafalva", *OTHER[1:]]).zonings
+    assert list(town.districts[0].days) == ["szelektiv"]
+    assert [d.name for d in general.districts] == ["Kedd", "Szerda"]
+
+
+@pytest.mark.parametrize(
+    ("days", "rows"),
+    [
+        ("Kedd vagy szerda", [["Mintafalva", *OTHER[1:]]]),
+        ("Kedd, Szerda", [["Kedd", *OTHER[1:]], ["Péntek", *OTHER[1:]]]),
+        ("Kedd", [["Mintafalva", "üveg", *OTHER[2:]]]),
+        ("Kedd", [["Mintafalva", *OTHER[1:-1], "hetente"]]),
+        ("Kedd", [["Mintafalva", *OTHER[1:]], OTHER]),
+    ],
+)
+def test_dtkh_not_understood(days, rows):
+    with pytest.raises(convert.NotUnderstood):
+        _dtkh(days, *rows)
+
+
+def test_irregular():
+    days = [date(2027, 1, 7), date(2027, 1, 21), date(2027, 2, 4), date(2027, 2, 18)]
+    assert convert.irregular(days) == []
+    assert convert.irregular([*days[:3], date(2027, 2, 17)]) == [date(2027, 2, 17)]
+    assert convert.irregular([*days, date(2027, 2, 25)]) == [date(2027, 2, 25)]

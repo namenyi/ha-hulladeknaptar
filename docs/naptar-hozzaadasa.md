@@ -8,16 +8,19 @@ kerülhet be a település az integrációba.
 
 1. Szerezd be a szolgáltató hivatalos naptárát.
 2. Készítsd el a fájlt:
-   - **A MOHU Budapest PDF-je** esetén: `python tools/calendars/convert.py convert naptar.pdf`
+   - **A DTkH PDF-je** ([települések](https://www.dtkh.hu/telepules)) esetén:
+     `python tools/calendars/convert.py convert naptar.pdf --source https://www.dtkh.hu/…`
+   - **A MOHU Budapest PDF-jei** településenként eltérnek: a `convert` a pécelihez hasonlót érti, a többinél szól.
    - **Más elrendezésnél:** `python tools/calendars/convert.py prompt naptar.pdf` (vagy `.txt`) kiír egy promptot. Add be egy
      nyelvi modellnek (Claude, ChatGPT stb.), a válaszát mentsd el a helyére.
    - Vagy írd meg kézzel, az alábbi formátumban.
-3. Ellenőrizd: `python tools/calendars/convert.py check`. A `✗` hiba, a `?` gyanús eltérés: többnyire a két beosztásban másképp
-   írt utcanév.
+3. Ellenőrizd: `python tools/calendars/convert.py check`. A `✗` hiba, a `?` gyanús eltérés: a két beosztásban másképp
+   írt utcanév, vagy a többi közé nem illő nap (`irregular`), ami lehet elírás is.
 4. **Nézd végig szemmel is** az eredeti mellett: a dátumokat mind, az utcákból legalább a határeseteket.
-5. Küldj pull requestet, és linkeld be a hivatalos naptárt.
+5. A fájl elejére írd megjegyzésbe a forrás címét, és azt is, amit kézzel javítottál vagy kihagytál.
+6. Küldj pull requestet, és linkeld be a hivatalos naptárt.
 
-A scripthez Python 3.13 vagy újabb kell, és `pip install pyyaml pypdf`.
+A scripthez Python 3.13 vagy újabb kell, és `pip install pyyaml pypdf pdfplumber`.
 
 ## Formátum
 

@@ -1,15 +1,16 @@
 """Makes a calendar file of a town from the provider's PDF or text, and checks the files.
 
-    python tools/calendars/convert.py convert calendar.pdf     # the layout of MOHU Budapest
+    python tools/calendars/convert.py convert calendar.pdf     # the layouts of DTkH, and of MOHU Budapest for Pécel
     python tools/calendars/convert.py prompt calendar.pdf      # any other: a prompt for a language model of your choice
     python tools/calendars/convert.py check [file.yaml ...]    # all the files without an argument
 
-Needs Python 3.13 or newer, and: pip install pyyaml pypdf
+Needs Python 3.13 or newer, and: pip install pyyaml pypdf pdfplumber
 """
 
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import date
 import difflib
 import importlib
@@ -42,6 +43,7 @@ WEEKDAYS = calendar_file.WEEKDAYS
 
 WEEKDAY = "|".join(day.upper() for day in WEEKDAYS)
 TITLE = re.compile(r"(\d{4})\. évi hulladéknaptár\s*-\s*(.+)")
+DTKH_TITLE = re.compile(r"(\d{4})\. évi hulladéknaptár [-–] (.+)")
 MONTHS = "Január Február Március Április Május Június Július Augusztus Szeptember Október November December"
 # "PÉCEL I. körzet - vegyes hulladék SZERDA", "PÉCEL - szelektív hulladék PÉNTEK (Szelektív 2.)"
 HEADING = re.compile(
@@ -49,7 +51,20 @@ HEADING = re.compile(
 )
 # The cells next to the streets
 AFTER_STREETS = re.compile(r"minden hét|a hulladéknaptárban|Vegyes hulladékgyűjtési nap")
+# "Szerda", "Hétfő, Kedd, Szerda", or by parts of the town: "Gomba - Szerda Gomba Tópart - Hétfő"
+DTKH_GENERAL = re.compile(r"Vegyes hulladékgyűjtési nap:(.+?)Szolgáltató elérhetősége", re.DOTALL)
+DTKH_DAY = re.compile(rf"(?:(?P<part>\S.*?) - )?(?P<day>{'|'.join(WEEKDAYS)})(?:,|\s|$)\s*", re.IGNORECASE)
+DTKH_KINDS = {
+    "szelektív": "szelektiv",
+    "szelektív hulladék": "szelektiv",
+    "műanyag": "muanyag",
+    "papír": "papir",
+    "zöld": "zold",
+    "zöldhulladék": "zold",
+    "fenyőgyűjtés": "fenyo",
+}
 ONLY_TREES = "januári / februári zöldhulladékgyűjtés során kizárólag"
+DTKH_ONLY_TREES = "januári zöldhulladékgyűjtés során kizárólag"
 
 
 class NotUnderstood(Exception):
@@ -66,6 +81,18 @@ def read_text(path: Path) -> str:
     if not text.strip():
         raise NotUnderstood("the PDF has no text, it is probably a scanned picture")
     return text
+
+
+def read_tables(path: Path) -> list[list[list[str]]]:
+    """The tables of a PDF by their ruling lines, so that an empty month stays in its place."""
+    import pdfplumber
+
+    with pdfplumber.open(path) as pdf:
+        return [
+            [[" ".join((cell or "").split()) for cell in row] for row in table]
+            for page in pdf.pages
+            for table in page.extract_tables()
+        ]
 
 
 def _row(cells: str, year: int) -> tuple[str, dict[int, list[int]]]:
@@ -145,6 +172,75 @@ def parse_mohu_budapest(text: str) -> dict:
     }
 
 
+def _dtkh_rows(tables: list[list[list[str]]], only_trees: bool) -> dict[str, dict[str, dict]]:
+    """{part of the town or weekday: {kind: {"dates": {month: [day, ...]}}}}."""
+    parts: dict[str, dict[str, dict]] = {}
+    part = ""
+    for header, *rows in tables:
+        if header[2:] != MONTHS.split():
+            raise NotUnderstood(f"a table has other columns: {header}")
+        for name, label, *cells in rows:
+            part = name or part
+            if not (kind := DTKH_KINDS.get(label.lower())):
+                raise NotUnderstood(f"unknown kind of waste: {label}")
+            if odd := [cell for cell in cells if not re.fullmatch(r"[\d ,.;]*", cell)]:
+                raise NotUnderstood(f"{part}, {label}: something else than days: {odd[0]}")
+            if kind in parts.setdefault(part, {}):
+                raise NotUnderstood(f"{part}: {label} is there twice")
+            dates = {i: [int(n) for n in re.findall(r"\d+", cell)] for i, cell in enumerate(cells, 1) if cell}
+            if dates:
+                parts[part][kind] = {"dates": dates}
+    for kinds in parts.values():
+        # Where the paper has its own days, "szelektív" is the rest
+        if "papir" in kinds and "szelektiv" in kinds:
+            kinds["muanyag"] = kinds.pop("szelektiv")
+        if only_trees and (january := kinds.get("zold", {"dates": {}})["dates"].pop(1, [])):
+            trees = kinds.setdefault("fenyo", {"dates": {}})["dates"]
+            trees[1] = sorted({*trees.get(1, []), *january})
+    return parts
+
+
+def parse_dtkh(text: str, tables: list[list[list[str]]]) -> dict:
+    """The calendar in the layout of DTkH."""
+    titles = {(m[1], m[2]) for line in text.splitlines() if (m := DTKH_TITLE.fullmatch(" ".join(line.split())))}
+    general = DTKH_GENERAL.search(text)
+    if len(titles) != 1 or not general or not tables:
+        raise NotUnderstood("this is not the layout of DTkH")
+    year, town = titles.pop()
+    listed = " ".join(general[1].split())
+    if DTKH_DAY.sub("", listed):
+        raise NotUnderstood(f"the days of the general waste: {listed}")
+    days = [(m["part"], m["day"].lower()) for m in DTKH_DAY.finditer(listed)]
+    parts = _dtkh_rows(tables, DTKH_ONLY_TREES in " ".join(text.split()))
+
+    data: dict = {"town": town, "year": int(year), "provider": "DTkH", "page": "https://www.dtkh.hu/telepules"}
+    if len(parts) == 1:
+        [data["collections"]] = parts.values()
+        if days == [(None, days[0][1])]:
+            data["collections"] = {"vegyes": {"weekly": days[0][1]}, **data["collections"]}
+            return data
+        districts = [
+            {"name": f"{part} ({day})" if part else day.capitalize(), "collections": {"vegyes": {"weekly": day}}}
+            for part, day in days
+        ]
+        data["zonings"] = [{"name": "Vegyes hulladék", "districts": districts}]
+        return data
+    by_day = [(day.capitalize(), day) for _, day in days]
+    if not (list(parts) == [part for part, _ in days] or list(parts) == [name for name, _ in by_day]):
+        raise NotUnderstood(f"the parts of the town do not match: {', '.join(parts)}; {listed}")
+    named = days[0][0] is not None
+    data["zonings"] = [
+        {
+            "name": "Településrész" if named else "A vegyes hulladék napja",
+            "districts": [
+                {"name": f"{name} ({day})" if named else name, "collections": {"vegyes": {"weekly": day}, **parts[name]}}
+                for name, day in (days if named else by_day)
+            ],
+        }
+    ]
+    return data
+
+
 class _Dumper(yaml.SafeDumper):
     """Days in one line, lists indented."""
 
@@ -170,9 +266,27 @@ def target(calendar) -> Path:
     return CALENDARS / str(calendar.year) / f"{re.sub(r'[^a-z0-9]+', '-', plain).strip('-')}.yaml"
 
 
+def irregular(days: list[date]) -> list[date]:
+    """The days that break the rhythm of the others: another weekday, or not every second, fourth week. Maybe a typing error."""
+    weekday = Counter(day.weekday() for day in days).most_common(1)[0][0]
+    found = [day for day in days if day.weekday() != weekday]
+    regular = [day for day in days if day not in found]
+    gaps = [(after - before).days for before, after in zip(regular, regular[1:], strict=False)]
+    if gaps:
+        usual = Counter(gaps).most_common(1)[0][0]
+        found += [day for day, gap in zip(regular[1:], gaps, strict=True) if gap % usual and usual % gap == 0]
+    return sorted(found)
+
+
 def remarks(calendar) -> list[str]:
-    """What is allowed but suspicious: streets that one zoning has and another does not, usually a different spelling."""
+    """What is allowed but suspicious: irregular days, and streets that one zoning has and another does not, usually a
+    different spelling."""
     found = []
+    for zoning in calendar.zonings:
+        for district in zoning.districts:
+            for kind, dates in district.days.items():
+                if kind != "fenyo" and (odd := irregular(dates)):
+                    found.append(f"{district.name or calendar.town}: {kind}: irregular: {', '.join(map(str, odd))}")
     named = [(z, {s for d in z.districts for s in d.streets}) for z in calendar.zonings]
     named = [(z, streets) for z, streets in named if streets]
     for zoning, streets in named:
@@ -212,6 +326,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     convert = commands.add_parser("convert", help="make a calendar file")
     convert.add_argument("file", type=Path)
+    convert.add_argument("--source", help="the address of the original, for the comment in the file")
     convert.add_argument("--force", action="store_true", help="replace the file that is there")
     commands.add_parser("prompt", help="print a prompt for a language model").add_argument("file", type=Path)
     commands.add_parser("check", help="check calendar files").add_argument("files", type=Path, nargs="*")
@@ -228,7 +343,8 @@ def main() -> int:
                 f"=== LEÍRÁS ===\n{GUIDE.read_text(encoding='utf-8')}\n=== SZÖVEG ===\n{text}"
             )
             return 0
-        result = dump(parse_mohu_budapest(text))
+        data = parse_dtkh(text, read_tables(args.file)) if "dtkh.hu" in text else parse_mohu_budapest(text)
+        result = (f"# Forrás: {args.source}\n" if args.source else "") + dump(data)
         calendar = calendar_file.TownCalendar.from_text(result)
     except (NotUnderstood, InvalidFile) as err:
         print(f"✗ {args.file}: {err}\nTry: python tools/calendars/convert.py prompt {args.file}", file=sys.stderr)
