@@ -13,9 +13,22 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .bill import Bill, summary
-from .const import CONF_DISTRICT, CONF_STREET, CONF_TOWN, DOMAIN, KINDS, LOGGER, PAGE, RETRY_INTERVAL, UPDATE_INTERVAL
+from .const import (
+    CONF_DISTRICT,
+    CONF_PROVIDER,
+    CONF_SLUG,
+    CONF_STREET,
+    CONF_TOWN,
+    DOMAIN,
+    KINDS,
+    LOGGER,
+    PROVIDER_SZELEKTIV,
+    RETRY_INTERVAL,
+    UPDATE_INTERVAL,
+)
 from .schedule import Days, Pickup, Place, PlaceNotFound, pickups
-from .source import async_get_source
+from .source import Source, async_get_source
+from .szelektiv import async_get_szelektiv_source
 
 type HulladekConfigEntry = ConfigEntry[HulladekCoordinator]
 
@@ -40,6 +53,13 @@ async def async_save_bills(hass: HomeAssistant, entry_id: str, bills: list[Bill]
     await bill_store(hass, entry_id).async_save([bill.as_dict() for bill in bills])
 
 
+def entry_source(hass: HomeAssistant, entry: ConfigEntry) -> Source:
+    """The source of a place."""
+    if entry.data.get(CONF_PROVIDER) == PROVIDER_SZELEKTIV:
+        return async_get_szelektiv_source(hass, entry.data[CONF_TOWN], entry.data[CONF_SLUG])
+    return async_get_source(hass)
+
+
 class HulladekCoordinator(DataUpdateCoordinator[Days]):
     """Days of every kind, sorted."""
 
@@ -49,7 +69,7 @@ class HulladekCoordinator(DataUpdateCoordinator[Days]):
         """Set up the place from the entry."""
         super().__init__(hass, LOGGER, config_entry=entry, name=entry.title, update_interval=UPDATE_INTERVAL)
         self.place = Place(entry.data[CONF_TOWN], entry.data.get(CONF_STREET), entry.data.get(CONF_DISTRICT))
-        self.source = async_get_source(hass)
+        self.source = entry_source(hass, entry)
         self._store = store(hass, entry.entry_id)
         self._years: dict[int, Days] = {}
         self.bills: list[Bill] = []
@@ -96,7 +116,7 @@ class HulladekCoordinator(DataUpdateCoordinator[Days]):
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key="place_not_found",
-            translation_placeholders={"place": self.place.name, "page": PAGE},
+            translation_placeholders={"place": self.place.name, "page": self.source.page},
         )
 
     @property

@@ -15,7 +15,9 @@ def _now(freezer):
 
 
 async def _start(hass):
-    return await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["type"] is FlowResultType.MENU
+    return await _next(hass, result, {"next_step_id": "vertikal"})
 
 
 async def _next(hass, result, data):
@@ -48,7 +50,7 @@ async def test_street_and_district(hass, source):
 
 async def test_only_next_year(hass, source, freezer):
     freezer.move_to("2026-12-29 12:00:00+01:00")
-    assert (await _start(hass))["step_id"] == "user"
+    assert (await _start(hass))["step_id"] == "vertikal"
 
 
 async def test_no_source(hass, aioclient_mock):
