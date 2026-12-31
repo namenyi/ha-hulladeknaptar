@@ -11,7 +11,7 @@ naptára szöveges fájlként adható hozzá. Ha feltöltöd a MOHU számládat,
 **A VERTIKAL naptárából, automatikus frissítéssel:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
 Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház. A listát mindig a naptárból olvassa.
 
-**Naptárfájlból:** 164 további Pest megyei település 2027-es naptára. Ezek az integráció új kiadásával frissülnek.
+**Naptárfájlból:** 165 további Pest megyei település 2027-es naptára. Ezek az integráció új kiadásával frissülnek.
 
 <details>
 <summary>A települések listája</summary>
@@ -26,11 +26,11 @@ Márianosztra, Mende, Mikebuda, Mogyoród, Monor, Monorierdő, Nagybörzsöny, N
 Nagytarcsa, Nyáregyháza, Nyársapát, Ócsa, Örkény, Pánd, Páty, Pécel, Perbál, Perőcsény, Péteri, Pilis, Pilisborosjenő,
 Piliscsaba, Pilisjászfalu, Pilisszántó, Pilisszentiván, Pilisszentkereszt, Pilisszentlászló, Pilisvörösvár,
 Pócsmegyer, Pomáz, Püspökhatvan, Püspökszilágy, Pusztavacs, Pusztazámor, Ráckeve, Remeteszőlős, Solymár, Sóskút,
-Sülysáp, Szentendre, Szentlőrinckáta, Szentmártonkáta, Szigetbecse, Szigetcsép, Szigethalom, Szigetmonostor,
-Szigetszentmárton, Szigetszentmiklós, Szigetújfalu, Szob, Szokolya, Táborfalva, Tahitótfalu, Taksony, Tápióbicske,
-Tápiógyörgye, Tápióság, Tápiószecső, Tápiószele, Tápiószentmárton, Tápiószőlős, Tárnok, Tatárszentgyörgy, Telki, Tésa,
-Tinnye, Tóalmás, Tök, Tököl, Törtel, Tura, Újhartyán, Újlengyel, Újszilvás, Üllő, Úri, Üröm, Váckisújfalu,
-Vácszentlászló, Valkó, Vámosmikola, Vasad, Vecsés, Verőce, Verseg, Visegrád, Zebegény, Zsámbék, Zsámbok.
+Sülysáp, Százhalombatta, Szentendre, Szentlőrinckáta, Szentmártonkáta, Szigetbecse, Szigetcsép, Szigethalom,
+Szigetmonostor, Szigetszentmárton, Szigetszentmiklós, Szigetújfalu, Szob, Szokolya, Táborfalva, Tahitótfalu, Taksony,
+Tápióbicske, Tápiógyörgye, Tápióság, Tápiószecső, Tápiószele, Tápiószentmárton, Tápiószőlős, Tárnok, Tatárszentgyörgy,
+Telki, Tésa, Tinnye, Tóalmás, Tök, Tököl, Törtel, Tura, Újhartyán, Újlengyel, Újszilvás, Üllő, Úri, Üröm,
+Váckisújfalu, Vácszentlászló, Valkó, Vámosmikola, Vasad, Vecsés, Verőce, Verseg, Visegrád, Zebegény, Zsámbék, Zsámbok.
 
 </details>
 
