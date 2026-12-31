@@ -41,7 +41,7 @@ from .const import (
     PAGE,
 )
 from .coordinator import async_load_bills, async_save_bills
-from .providers import SOURCES, async_get
+from .providers import SOURCES, CalendarSource, async_get
 from .schedule import VERTIKAL, Place, Question, YearCalendar
 
 REMINDERS = vol.Schema(
@@ -76,7 +76,7 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         """Start empty."""
-        self._towns: dict[str, tuple[str, YearCalendar]] = {}  # the source of each town, and the calendar to set it up by
+        self._towns: dict[str, tuple[CalendarSource, YearCalendar]] = {}  # the source, and the calendar to set it up by
         self._unavailable = False
         self._town = ""
         self._street: str | None = None
@@ -96,7 +96,7 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
             towns = source.towns()
             self._unavailable |= key == VERTIKAL and not towns
             for town, calendar in towns.items():
-                self._towns.setdefault(town, (key, calendar))
+                self._towns.setdefault(town, (source, calendar))
 
     @property
     def _calendar(self) -> YearCalendar:
@@ -104,19 +104,19 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @property
     def _place(self) -> Place:
-        return Place(self._town, self._street, tuple(self._districts), self._towns[self._town][0])
+        return Place(self._town, self._street, tuple(self._districts), self._towns[self._town][0].key)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The town."""
         errors = {}
         if not self._towns:
             await self._load_towns()
-            if not self._towns:
-                return self.async_abort(reason="cannot_connect")
             if self._unavailable:
                 errors["base"] = "vertikal_unavailable"
         if user_input is not None and user_input.get(CONF_TOWN) not in self._towns:
             errors[CONF_TOWN] = "not_in_list"
+        elif user_input is not None and not await self._towns[user_input[CONF_TOWN]][0].async_prepare(user_input[CONF_TOWN]):
+            errors["base"] = "cannot_connect"
         elif user_input is not None:
             self._town = user_input[CONF_TOWN]
             if not self._calendar.streets(self._town):

@@ -29,6 +29,8 @@ class Source:
     key = VERTIKAL
     kinds = tuple(VERTIKAL_KINDS)
     online = True
+    rolling = False
+    first_day = None
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Start without the copy; it is read at the first use."""
@@ -42,7 +44,7 @@ class Source:
         self.last_sync: datetime | None = None
         self.available = True
 
-    async def async_check(self) -> None:
+    async def async_check(self, place: Place | None = None) -> None:
         """See if there is anything new. Never fails: `available` tells whether the site answered well."""
         async with self._lock:
             await self._load()
@@ -69,6 +71,10 @@ class Source:
             await self._store.async_save(
                 {"last_sync": self.last_sync.isoformat() if self.last_sync else None, "files": self._saved}
             )
+
+    async def async_prepare(self, town: str) -> bool:
+        """Everything is read already."""
+        return True
 
     def towns(self) -> dict[str, YearFile]:
         """By the newest file: in December a town may be new in next year's, or only that one is there."""

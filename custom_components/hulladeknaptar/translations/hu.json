@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Település",
-        "description": "Választhatsz a VERTIKAL Group [hulladéknaptárában]({page}) szereplő és a közösség által hozzáadott települések közül.",
+        "description": "Választhatsz a VERTIKAL Group [hulladéknaptárában]({page}) szereplő és a közösség által hozzáadott települések, valamint Budaörs közül.",
         "data": {
           "town": "Település"
         }
@@ -45,12 +45,12 @@
       }
     },
     "abort": {
-      "already_configured": "Ez a hely már be van állítva.",
-      "cannot_connect": "A hulladéknaptár most nem tölthető le. Próbáld újra később."
+      "already_configured": "Ez a hely már be van állítva."
     },
     "error": {
       "not_in_list": "Válassz a listából.",
-      "vertikal_unavailable": "A VERTIKAL naptára most nem érhető el, ezért az ő településeik hiányoznak a listából. Ha azok közül választanál, próbáld újra később."
+      "vertikal_unavailable": "A VERTIKAL naptára most nem érhető el, ezért az ő településeik hiányoznak a listából. Ha azok közül választanál, próbáld újra később.",
+      "cannot_connect": "A hulladéknaptár most nem tölthető le. Próbáld újra később."
     }
   },
   "options": {

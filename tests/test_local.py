@@ -59,7 +59,7 @@ async def test_towns_of_both_sources(hass, source, local):
     result = await _start(hass)
     assert not result["errors"]
     [selector] = result["data_schema"].schema.values()
-    assert [option["value"] for option in selector.config["options"]] == ["Egyfalva", "Körzetes", "Utcás"]
+    assert [option["value"] for option in selector.config["options"]] == ["Budaörs", "Egyfalva", "Körzetes", "Utcás"]
 
 
 async def test_online_source_wins(hass, source, local):

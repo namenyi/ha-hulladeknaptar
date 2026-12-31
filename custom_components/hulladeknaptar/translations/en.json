@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Town",
-        "description": "Choose from the towns in [the calendar of VERTIKAL Group]({page}) and those added by the community.",
+        "description": "Choose from the towns in [the calendar of VERTIKAL Group]({page}), those added by the community, and Budaörs.",
         "data": {
           "town": "Town"
         }
@@ -45,12 +45,12 @@
       }
     },
     "abort": {
-      "already_configured": "This place is already set up.",
-      "cannot_connect": "The calendar cannot be downloaded now. Try again later."
+      "already_configured": "This place is already set up."
     },
     "error": {
       "not_in_list": "Choose from the list.",
-      "vertikal_unavailable": "The calendar of VERTIKAL is not available now, so its towns are missing from the list. If yours is one of them, try again later."
+      "vertikal_unavailable": "The calendar of VERTIKAL is not available now, so its towns are missing from the list. If yours is one of them, try again later.",
+      "cannot_connect": "The calendar cannot be downloaded now. Try again later."
     }
   },
   "options": {

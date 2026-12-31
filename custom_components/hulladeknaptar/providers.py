@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 
 from homeassistant.core import HomeAssistant, callback
 
 from .local import LOCAL, async_get_local
+from .mohu import MOHU, MohuSource
 from .schedule import VERTIKAL, Place, YearCalendar
 from .source import async_get_source
 
 
 class CalendarSource(Protocol):
-    """A source of calendars, shared by its places."""
+    """A source of calendars. Its places may share it."""
 
     key: str
     kinds: Collection[str]  # those that every place of the source has, even in a year without a day
@@ -22,8 +23,14 @@ class CalendarSource(Protocol):
     available: bool
     last_sync: datetime | None
 
-    async def async_check(self) -> None:
-        """See if there is anything new. Never fails: `available` tells whether it went well."""
+    rolling: bool  # True when only the coming weeks are published, not whole years
+    first_day: date | None  # the first day published by a rolling source; the earlier known ones are kept
+
+    async def async_check(self, place: Place | None = None) -> None:
+        """See if there is anything new, for the place if there is one. Never fails: `available` tells whether it went well."""
+
+    async def async_prepare(self, town: str) -> bool:
+        """Get what is still missing for the setup of the town. False when it is not available."""
 
     def towns(self) -> Mapping[str, YearCalendar]:
         """The towns to choose from, each with the calendar to set it up by."""
@@ -36,7 +43,11 @@ class CalendarSource(Protocol):
 
 
 # When a town is in more than one, the first one is used
-SOURCES: dict[str, Callable[[HomeAssistant], CalendarSource]] = {VERTIKAL: async_get_source, LOCAL: async_get_local}
+SOURCES: dict[str, Callable[[HomeAssistant], CalendarSource]] = {
+    VERTIKAL: async_get_source,
+    MOHU: MohuSource,
+    LOCAL: async_get_local,
+}
 
 
 @callback

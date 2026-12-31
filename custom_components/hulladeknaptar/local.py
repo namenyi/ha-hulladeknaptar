@@ -39,6 +39,8 @@ class LocalSource:
     available = True
     last_sync = None
     online = False
+    rolling = False
+    first_day = None
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Start without the files; they are read at the first use."""
@@ -46,11 +48,15 @@ class LocalSource:
         self._lock = asyncio.Lock()
         self._towns: dict[str, dict[int, TownCalendar]] | None = None
 
-    async def async_check(self) -> None:
+    async def async_check(self, place: Place | None = None) -> None:
         """Read the files."""
         async with self._lock:
             if self._towns is None:
                 self._towns = await self._hass.async_add_executor_job(read_folder, FOLDER)
+
+    async def async_prepare(self, town: str) -> bool:
+        """Everything is read already."""
+        return True
 
     def _years(self, town: str) -> dict[int, TownCalendar]:
         this_year = dt_util.now().year

@@ -11,6 +11,9 @@ naptára szöveges fájlként adható hozzá. Ha feltöltöd a MOHU számládat,
 **A VERTIKAL naptárából, automatikus frissítéssel:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
 Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház. A listát mindig a naptárból olvassa.
 
+**A MOHU Budapest oldaláról, automatikus frissítéssel:** Budaörs. Az oldal egyszerre nagyjából öt hetet mutat, ezért a
+naptárban is ennyi látszik előre.
+
 **Naptárfájlból:** 165 további Pest megyei település 2027-es naptára. Ezek az integráció új kiadásával frissülnek.
 
 <details>
@@ -142,6 +145,10 @@ héten belül elfogynak az ismert napok, és nincs még meg az új évi fájl.
 Az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e, és csak akkor
 tölti le újra. Ha a forrás nem elérhető, vagy letiltották, a mentett naptárral megy tovább, óránként újra próbálkozik, a kártya
 pedig kiírja, mikor volt az utolsó sikeres szinkron. A következő évi fájlt decembertől keresi.
+
+Budaörsnél az integráció 12 óránként a saját utcád napjait kérdezi le a
+[MOHU Budapest oldaláról](https://mohubudapest.hu/hulladeknaptar-budaors), vagyis az utca nevét elküldi neki. A már ismert
+napokat elmenti, de ezek kiesés esetén legfeljebb öt hétre elegendők.
 
 ## Jó tudni
 

@@ -66,15 +66,17 @@ class HulladekCoordinator(DataUpdateCoordinator[Days]):
         self.bills = await async_load_bills(self.hass, self.config_entry.entry_id)
 
     async def _async_update_data(self) -> Days:
-        await self.source.async_check()
+        await self.source.async_check(self.place)
         self.update_interval = UPDATE_INTERVAL if self.source.available else RETRY_INTERVAL
         this_year = dt_util.now().year
         missing = False
         for year, file in self.source.years(self.place).items():
             try:
-                self._years[year] = file.days(self.place)
+                days = file.days(self.place)
             except PlaceNotFound:  # keep the days we have
                 missing = True
+            else:
+                self._years[year] = self._with_earlier(days, self._years.get(year, {}))
         # Last year's days are for the bill of its last quarter, which comes in January
         self._years = {year: days for year, days in self._years.items() if year >= this_year - 1}
         if not self._years and not self.source.available and self.source.last_sync is None:
@@ -90,6 +92,16 @@ class HulladekCoordinator(DataUpdateCoordinator[Days]):
         last = max((dates[-1] for dates in data.values() if dates), default=date.min)
         self._report("runs_out", not self.source.online and not missing and last < dt_util.now().date() + RUNS_OUT)
         return data
+
+    def _with_earlier(self, days: Days, known: Days) -> Days:
+        """Keep the days that are not published any more, where only the coming ones are."""
+        if not (first := self.source.first_day):
+            return days
+        return {
+            kind: [*(d for d in known.get(kind, []) if d < first), *days.get(kind, [])]
+            for kind in KINDS
+            if kind in days or kind in known
+        }
 
     def _report(self, key: str, wrong: bool) -> None:
         """Show or withdraw a repair."""
@@ -110,7 +122,9 @@ class HulladekCoordinator(DataUpdateCoordinator[Days]):
     @property
     def bill_summary(self) -> dict[str, Any] | None:
         """The coming bill and the known ones; None without a bill."""
-        return summary(self.bills, self.data, dt_util.now().date())
+        # A few weeks are not enough to count the collections of a quarter: then the weekday on the bill tells them
+        days = {} if self.source.rolling else self.data
+        return summary(self.bills, days, dt_util.now().date())
 
     @property
     def next_pickup(self) -> Pickup | None:

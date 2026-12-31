@@ -128,3 +128,4 @@ szín a kártyán. A tesztek szólnak, ha valamelyik kimaradt.
 
 Ha egy szolgáltatónak letölthető, géppel olvasható naptára van, jobb azt bekötni: a [`providers.py`](../custom_components/hulladeknaptar/providers.py)
 írja le, mit kell tudnia egy forrásnak, a [`source.py`](../custom_components/hulladeknaptar/source.py) (VERTIKAL) a minta.
+Ha csak a következő hetek és csak utcánként kérdezhetők le, a [`mohu.py`](../custom_components/hulladeknaptar/mohu.py) (Budaörs).
