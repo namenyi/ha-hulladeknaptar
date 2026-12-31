@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Település",
-        "description": "A VERTIKAL Group [hulladéknaptárában]({page}) szereplő települések közül választhatsz.",
+        "description": "Választhatsz a VERTIKAL Group [hulladéknaptárában]({page}) szereplő és a közösség által hozzáadott települések közül.",
         "data": {
           "town": "Település"
         }
@@ -15,9 +15,16 @@
           "street": "Utca"
         }
       },
+      "street_or_district": {
+        "title": "Utca",
+        "description": "{town} több körzetből áll. Ha az utcád nincs a listában, hagyd üresen: akkor a körzetet választhatod ki.",
+        "data": {
+          "street": "Utca"
+        }
+      },
       "district": {
         "title": "Körzet",
-        "description": "{street} több körzethez tartozik. Melyik a tiéd?",
+        "description": "**{about}**\n\nItt több körzet is szóba jön. Melyik a tiéd?",
         "data": {
           "district": "Körzet"
         }
@@ -42,7 +49,8 @@
       "cannot_connect": "A hulladéknaptár most nem tölthető le. Próbáld újra később."
     },
     "error": {
-      "not_in_list": "Válassz a listából."
+      "not_in_list": "Válassz a listából.",
+      "vertikal_unavailable": "A VERTIKAL naptára most nem érhető el, ezért az ő településeik hiányoznak a listából. Ha azok közül választanál, próbáld újra később."
     }
   },
   "options": {
@@ -125,6 +133,15 @@
       "szelektiv": {
         "name": "Szelektív"
       },
+      "papir": {
+        "name": "Papír"
+      },
+      "muanyag": {
+        "name": "Műanyag"
+      },
+      "uveg": {
+        "name": "Üveg"
+      },
       "zold": {
         "name": "Zöldhulladék"
       },
@@ -143,6 +160,10 @@
     "place_not_found": {
       "title": "{place} nincs benne az új hulladéknaptárban",
       "description": "A szolgáltató naptárában nem található: {place}. Lehet, hogy átnevezték, vagy új körzetbe került. Nézd meg [a naptárat]({page}), majd töröld az integrációból ezt a helyet, és add hozzá újra. Addig a már ismert napok maradnak érvényben."
+    },
+    "runs_out": {
+      "title": "{place}: elfogynak az ismert szállítási napok",
+      "description": "Ennek a településnek a naptára az integrációval együtt frissül, és ebben a kiadásban nincs újabb. Nézd meg, van-e frissítés az integrációhoz. Ha nincs, a szolgáltató [új naptárából]({page}) te is hozzáadhatod: a leírás a projekt oldalán van."
     }
   }
 }

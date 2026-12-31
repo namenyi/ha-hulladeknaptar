@@ -6,11 +6,16 @@ const BASE = new URL(".", import.meta.url).href;
 const KINDS = {
   vegyes: { icon: "mdi:trash-can", dark: "#94a3b8", light: "#475569", hu: "vegyes", en: "general waste" },
   szelektiv: { icon: "mdi:recycle", dark: "#fbbf4a", light: "#8a5a00", hu: "szelektív", en: "recycling" },
+  papir: { icon: "mdi:newspaper-variant-outline", dark: "#6cb4f5", light: "#1a5fa0", hu: "papír", en: "paper" },
+  muanyag: { icon: "mdi:bottle-soda-classic-outline", dark: "#fbbf4a", light: "#8a5a00", hu: "műanyag", en: "plastic" },
+  uveg: { icon: "mdi:bottle-wine-outline", dark: "#5fc9b8", light: "#17695c", hu: "üveg", en: "glass" },
   zold: { icon: "mdi:leaf", dark: "#62d15a", light: "#1f7a1f", hu: "zöldhulladék", en: "garden waste" },
   fenyo: { icon: "mdi:pine-tree", dark: "#2dd4a7", light: "#0b7560", hu: "fenyőfa", en: "Christmas tree" },
 };
 // From right to left on the pavement, so that the shadows fall well
 const LAYERS = ["fenyo", "zold", "szelektiv", "vegyes"];
+// The kinds without a picture of their own
+const PICTURE = { papir: "szelektiv", muanyag: "szelektiv", uveg: "szelektiv" };
 
 const TEXT = {
   hu: {
@@ -217,7 +222,8 @@ class HulladeknaptarCard extends HTMLElement {
     const names = text(language);
     if (this._config.show_picture) {
       const picture = el("div", "picture");
-      for (const part of ["auto", ...LAYERS.filter((kind) => kinds.includes(kind))]) {
+      const shown = kinds.map((kind) => PICTURE[kind] ?? kind);
+      for (const part of ["auto", ...LAYERS.filter((layer) => shown.includes(layer))]) {
         const img = document.createElement("img");
         img.src = `${BASE}img/${part}-${mode}.webp${new URL(import.meta.url).search}`;
         img.alt = part === "auto" ? t.alt : "";

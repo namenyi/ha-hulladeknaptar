@@ -1,4 +1,4 @@
-"""Waste collection days of the towns served by VERTIKAL Group (MOHU), with reminders and a card."""
+"""Waste collection days of Hungarian towns, with reminders and a card."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from homeassistant.loader import async_get_integration
 from .const import DOMAIN
 from .coordinator import HulladekConfigEntry, HulladekCoordinator, bill_store, store
 from .reminder import async_setup_reminders
+from .schedule import VERTIKAL, Place
 from .source import KEY, async_get_source
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -56,7 +57,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: HulladekConfigEntry) ->
     """Remove what is left of a place."""
     await store(hass, entry.entry_id).async_remove()
     await bill_store(hass, entry.entry_id).async_remove()
-    if not hass.config_entries.async_entries(DOMAIN):
+    if all(Place.from_data(other.data).source != VERTIKAL for other in hass.config_entries.async_entries(DOMAIN)):
         await async_get_source(hass).async_remove()
         hass.data.pop(KEY)
-    ir.async_delete_issue(hass, DOMAIN, f"place_not_found_{entry.entry_id}")
+    for issue in ("place_not_found", "runs_out"):
+        ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry.entry_id}")

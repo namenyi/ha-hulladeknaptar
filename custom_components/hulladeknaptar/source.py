@@ -1,4 +1,4 @@
-"""The provider's files and our copy of them on the disk, shared by all the places."""
+"""VERTIKAL's files and our copy of them on the disk, shared by all the places."""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
-from .const import DOMAIN, LOGGER, URL
-from .schedule import InvalidFile, YearFile
+from .const import DOMAIN, LOGGER, PAGE, URL, VERTIKAL_KINDS
+from .schedule import VERTIKAL, InvalidFile, Place, YearFile
 
 KEY: HassKey[Source] = HassKey(DOMAIN)
 # Places that refresh together share one check
@@ -25,6 +25,10 @@ SHARED = timedelta(minutes=1)
 
 class Source:
     """Checks the files and keeps the last good copy of each, so they stay usable when the provider's site is not."""
+
+    key = VERTIKAL
+    kinds = tuple(VERTIKAL_KINDS)
+    online = True
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Start without the copy; it is read at the first use."""
@@ -65,6 +69,19 @@ class Source:
             await self._store.async_save(
                 {"last_sync": self.last_sync.isoformat() if self.last_sync else None, "files": self._saved}
             )
+
+    def towns(self) -> dict[str, YearFile]:
+        """By the newest file: in December a town may be new in next year's, or only that one is there."""
+        newest = self.files[max(self.files)] if self.files else None
+        return dict.fromkeys(newest.towns, newest) if newest else {}
+
+    def years(self, place: Place) -> dict[int, YearFile]:
+        """Every file has every town."""
+        return self.files
+
+    def credit(self, place: Place) -> tuple[str, str]:
+        """Who publishes the days, and where."""
+        return "VERTIKAL Group", PAGE
 
     async def _load(self) -> None:
         if self._loaded:

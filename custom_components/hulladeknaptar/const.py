@@ -16,6 +16,8 @@ RETRY_INTERVAL = timedelta(hours=1)  # while the site is not available
 CONF_TOWN = "town"
 CONF_STREET = "street"
 CONF_DISTRICT = "district"
+CONF_DISTRICTS = "districts"
+CONF_SOURCE = "source"
 
 CONF_BILL = "bill"
 CONF_BILLS = "bills"
@@ -33,5 +35,8 @@ DEFAULT_OPTIONS = {
     CONF_TARGETS: [],
 }
 
-# Our name of each kind and its key in the provider's file
-KINDS = {"vegyes": "v", "szelektiv": "s", "zold": "z", "fenyo": "f"}
+# Every kind of waste, in the order they are listed. A new one also needs its texts in reminder.py, icons.json, the translations
+# and the card
+KINDS = ("vegyes", "szelektiv", "papir", "muanyag", "uveg", "zold", "fenyo")
+# The kinds VERTIKAL knows, and their keys in its file
+VERTIKAL_KINDS = {"vegyes": "v", "szelektiv": "s", "zold": "z", "fenyo": "f"}
