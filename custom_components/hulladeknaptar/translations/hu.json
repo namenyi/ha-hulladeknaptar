@@ -2,6 +2,21 @@
   "config": {
     "step": {
       "user": {
+        "title": "Szolgáltató",
+        "description": "Ki szállítja el nálatok a hulladékot?",
+        "menu_options": {
+          "vertikal": "VERTIKAL Group",
+          "szelektiv": "Szelektív Nonprofit Kft."
+        }
+      },
+      "szelektiv": {
+        "title": "Település",
+        "description": "A Szelektív Nonprofit Kft. [települései]({page}) közül választhatsz.",
+        "data": {
+          "town": "Település"
+        }
+      },
+      "vertikal": {
         "title": "Település",
         "description": "A VERTIKAL Group [hulladéknaptárában]({page}) szereplő települések közül választhatsz.",
         "data": {
@@ -42,7 +57,10 @@
       "cannot_connect": "A hulladéknaptár most nem tölthető le. Próbáld újra később."
     },
     "error": {
-      "not_in_list": "Válassz a listából."
+      "not_in_list": "Válassz a listából.",
+      "no_calendar": "Ennek a településnek nincs fent az idei vagy a jövő évi naptára a szolgáltató oldalán.",
+      "not_reachable": "A település naptára most nem tölthető le. Próbáld újra később.",
+      "not_understood": "Ennek a településnek a naptárát nem tudom biztosan kiolvasni, például mert több körzete van."
     }
   },
   "options": {

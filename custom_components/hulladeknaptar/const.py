@@ -10,8 +10,14 @@ LOGGER = logging.getLogger(__package__)
 
 URL = "https://ugyfelszolgalat-vertikalgroup.hu/media/hulladeknaptar/data-{year}.json"
 PAGE = "https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar"
+SZELEKTIV_LIST = "https://szelektivkft.hu/telepulesek"
+SZELEKTIV_TOWN = "https://szelektivkft.hu/telepules/{slug}"
 UPDATE_INTERVAL = timedelta(hours=12)
 RETRY_INTERVAL = timedelta(hours=1)  # while the site is not available
+
+CONF_PROVIDER = "provider"  # missing from the places of VERTIKAL Group
+CONF_SLUG = "slug"
+PROVIDER_SZELEKTIV = "szelektiv"
 
 CONF_TOWN = "town"
 CONF_STREET = "street"

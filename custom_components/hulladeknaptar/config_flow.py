@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from typing import Any
+import unicodedata
 
+from aiohttp import ClientError
 import voluptuous as vol
 
 from homeassistant.components.file_upload import process_uploaded_file
@@ -31,16 +33,21 @@ from .const import (
     CONF_EVENING_TIME,
     CONF_MORNING,
     CONF_MORNING_TIME,
+    CONF_PROVIDER,
+    CONF_SLUG,
     CONF_STREET,
     CONF_TARGETS,
     CONF_TOWN,
     DEFAULT_OPTIONS,
     DOMAIN,
     PAGE,
+    PROVIDER_SZELEKTIV,
+    SZELEKTIV_LIST,
 )
 from .coordinator import async_load_bills, async_save_bills
-from .schedule import Place, YearFile
+from .schedule import InvalidFile, Place, YearFile
 from .source import async_get_source
+from .szelektiv import async_get_szelektiv_source, async_get_towns, async_remove_szelektiv_source
 
 REMINDERS = vol.Schema(
     {
@@ -66,6 +73,11 @@ def _choice(field: str, options: list[str]) -> vol.Schema:
     return vol.Schema({vol.Optional(field): SelectSelector(config)})
 
 
+def _alphabetic(name: str) -> str:
+    """Near enough to the Hungarian order: Á is with A."""
+    return "".join(c for c in unicodedata.normalize("NFD", name.casefold()) if not unicodedata.combining(c))
+
+
 class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add a place."""
 
@@ -74,7 +86,9 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Start empty."""
         self._file: YearFile | None = None
+        self._towns: dict[str, str] = {}  # of Szelektív Nonprofit Kft., with the slugs of their pages
         self._town = ""
+        self._slug: str | None = None
         self._street: str | None = None
         self._district: str | None = None
 
@@ -85,7 +99,40 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
         return OptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The town."""
+        """The provider."""
+        return self.async_show_menu(step_id="user", menu_options=["vertikal", "szelektiv"])
+
+    async def async_step_szelektiv(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The town, from Szelektív Nonprofit Kft."""
+        if not self._towns:
+            try:
+                self._towns = await async_get_towns(self.hass)
+            except ClientError, TimeoutError, ValueError, InvalidFile:
+                return self.async_abort(reason="cannot_connect")
+        errors = {}
+        if user_input is not None and user_input.get(CONF_TOWN) not in self._towns:
+            errors[CONF_TOWN] = "not_in_list"
+        elif user_input is not None:
+            self._town = user_input[CONF_TOWN]
+            self._slug = self._towns[self._town]
+            await self.async_set_unique_id(f"{PROVIDER_SZELEKTIV}|{self._slug}")
+            self._abort_if_unique_id_configured()
+            # Its calendar is only known now: there may be none, or one that cannot be read
+            source = async_get_szelektiv_source(self.hass, self._town, self._slug)
+            await source.async_check()
+            if source.files:
+                return await self.async_step_reminders()
+            await async_remove_szelektiv_source(self.hass, self._town, self._slug)
+            errors[CONF_TOWN] = "not_understood" if source.refused else "no_calendar" if source.answered else "not_reachable"
+        return self.async_show_form(
+            step_id="szelektiv",
+            data_schema=_choice(CONF_TOWN, sorted(self._towns, key=_alphabetic)),
+            errors=errors,
+            description_placeholders={"page": SZELEKTIV_LIST},
+        )
+
+    async def async_step_vertikal(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The town, from VERTIKAL Group."""
         if self._file is None:
             source = async_get_source(self.hass)
             await source.async_check()
@@ -100,7 +147,7 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
             self._town = user_input[CONF_TOWN]
             return await (self.async_step_street() if self._file.streets(self._town) else self._to_reminders())
         return self.async_show_form(
-            step_id="user",
+            step_id="vertikal",
             data_schema=_choice(CONF_TOWN, self._file.towns),
             errors=errors,
             description_placeholders={"page": PAGE},
@@ -150,6 +197,8 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
         """When and where to remind."""
         if user_input is not None:
             data = {CONF_TOWN: self._town, CONF_STREET: self._street, CONF_DISTRICT: self._district}
+            if self._slug:
+                data |= {CONF_PROVIDER: PROVIDER_SZELEKTIV, CONF_SLUG: self._slug}
             place = Place(self._town, self._street, self._district)
             return self.async_create_entry(title=place.name, data=data, options={**DEFAULT_OPTIONS, **user_input})
         return self.async_show_form(

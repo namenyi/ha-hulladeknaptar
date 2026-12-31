@@ -1,6 +1,7 @@
 # Hulladéknaptár – Home Assistant
 
-A [VERTIKAL Group hulladéknaptára](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) (MOHU) a Home Assistantban: mikor
+A [VERTIKAL Group](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) és a
+[Szelektív Nonprofit Kft.](https://szelektivkft.hu/telepulesek) (MOHU) hulladéknaptára a Home Assistantban: mikor
 és mit visznek legközelebb, emlékeztetővel és kártyával. Ha feltöltöd a
 MOHU számládat, azt is megmutatja, mennyi lesz a következő.
 
@@ -8,8 +9,13 @@ MOHU számládat, azt is megmutatja, mennyi lesz a következő.
 
 ## Hol működik?
 
-A naptárban szereplő településeken: Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
+**VERTIKAL Group:** a naptárban szereplő településeken: Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
 Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház. A listát mindig a naptárból olvassa.
+
+**Szelektív Nonprofit Kft.:** azokon a településeken, amelyeknek van éves naptára a szolgáltató oldalán, és az az egész
+településre ugyanaz (például Erdőkürt, Kálló, Vanyarc, Verseg). A napokat a PDF-ből olvassa ki, a vegyes hulladékét a megadott
+hétköznapból számolja. Amit nem ért biztosan, azt nem veszi fel: ilyenek a több körzetes települések, például Hatvan, Heves,
+Jászberény és Tura. Az ünnepek miatt áthelyezett vegyeshulladék-szállításokról nem tud, ha a naptárban nincsenek benne.
 
 ## Telepítés
 
@@ -17,7 +23,7 @@ Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vác
    Assistantban a HACS helyén a beépített *Marketplace* van: ott ugyanígy működik, de egyéni tárolóhoz előbb a GitHubot
    is csatlakoztatni kell.
 2. Indítsd újra a Home Assistantot.
-3. *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Hulladéknaptár.* Válaszd ki a települést (Gödöllőn,
+3. *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Hulladéknaptár.* Válaszd ki a szolgáltatót és a települést (Gödöllőn,
    Őrbottyánban, Törökbálinton, Vácon és Veresegyházon az utcát is), majd az emlékeztetőket.
 4. Frissítsd az oldalt, és add hozzá az irányítópulthoz a *Hulladéknaptár* kártyát.
 
@@ -108,13 +114,13 @@ negyedévhez nincs naptár.
 ## Ha a forrás nem érhető el
 
 Az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e, és csak akkor
-tölti le újra. Ha a forrás nem elérhető, vagy letiltották, a mentett naptárral megy tovább, óránként újra próbálkozik, a kártya
+tölti le újra (a Szelektív Kft. PDF-jét akkor, ha új címre került, vagy ha egy hétnél régebbi a mentett). Ha a forrás nem elérhető, vagy letiltották, a mentett naptárral megy tovább, óránként újra próbálkozik, a kártya
 pedig kiírja, mikor volt az utolsó sikeres szinkron. A következő évi fájlt decembertől keresi.
 
 ## Jó tudni
 
-Nem hivatalos projekt, nincs kapcsolatban a VERTIKAL Grouppal vagy a MOHU-val. A naptár az ő adatuk; eltérés esetén az ő
-[oldaluk](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) a mérvadó.
+Nem hivatalos projekt, nincs kapcsolatban a VERTIKAL Grouppal, a Szelektív Nonprofit Kft.-vel vagy a MOHU-val. A naptár
+az ő adatuk; eltérés esetén a szolgáltató oldala a mérvadó.
 
 A kód és a képek [MIT licenc](LICENSE) alatt használhatók; ez a naptár adataira nem vonatkozik. A képen látható SULO a
 gyártó védjegye; a projektnek a céghez sincs köze.

@@ -2,6 +2,21 @@
   "config": {
     "step": {
       "user": {
+        "title": "Provider",
+        "description": "Who collects your waste?",
+        "menu_options": {
+          "vertikal": "VERTIKAL Group",
+          "szelektiv": "Szelektív Nonprofit Kft."
+        }
+      },
+      "szelektiv": {
+        "title": "Town",
+        "description": "Choose from [the towns]({page}) of Szelektív Nonprofit Kft.",
+        "data": {
+          "town": "Town"
+        }
+      },
+      "vertikal": {
         "title": "Town",
         "description": "Choose from the towns in [the calendar of VERTIKAL Group]({page}).",
         "data": {
@@ -42,7 +57,10 @@
       "cannot_connect": "The calendar cannot be downloaded now. Try again later."
     },
     "error": {
-      "not_in_list": "Choose from the list."
+      "not_in_list": "Choose from the list.",
+      "no_calendar": "The provider's site has no calendar of this town for this year or the next one.",
+      "not_reachable": "The calendar of the town cannot be downloaded now. Try again later.",
+      "not_understood": "The calendar of this town cannot be read with certainty, for example because it has several districts."
     }
   },
   "options": {
