@@ -13,6 +13,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 
 from .szelektiv_pdf import GARDEN, SORTED, pdf, texts
+from .test_bill import FILE_ID, upload  # noqa: F401 - a fixture
 
 LIST = """<main><a href="/">Főoldal</a>
 <a href="https://szelektivkft.hu/telepules/zsakfalva-1234" data-settlement-name="Zsákfalva"><strong>Zsákfalva</strong></a>
@@ -230,3 +231,19 @@ async def test_both_providers(hass, source, site, entry, freezer, hass_storage):
     assert other.runtime_data.next_pickup.day == date(2027, 1, 7)
     await hass.config_entries.async_remove(entry.entry_id)
     assert sorted(key for key in hass_storage if key.startswith(DOMAIN)) == [f"{DOMAIN}.masik", f"{DOMAIN}.szelektiv.egyfalva"]
+
+
+async def test_bill(hass, site, town, freezer, upload):  # noqa: F811
+    """The bills work here too: the coming one is counted from the weekly days."""
+    freezer.move_to("2027-02-01 12:00:00+01:00")
+    assert await hass.config_entries.async_setup(town.entry_id)
+    options = hass.config_entries.options
+    flow = (await options.async_init(town.entry_id))["flow_id"]
+    await options.async_configure(flow, {"next_step_id": "bill"})
+    assert (await options.async_configure(flow, {"bill": FILE_ID}))["step_id"] == "confirm"
+    await options.async_configure(flow, {})
+    await hass.async_block_till_done()
+    state = hass.states.get(er.async_get(hass).async_get_entity_id("sensor", DOMAIN, "egy_bill"))
+    assert state.state == "5715"  # the 12 Thursdays of the first quarter, 375 Ft each, and VAT
+    assert state.attributes["period"]["done"] == 4
+    assert state.attributes["last_bill"]["gross"] == 6191
