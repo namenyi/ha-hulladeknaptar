@@ -18,7 +18,9 @@ kerülhet be a település az integrációba.
    írt utcanév, vagy a többi közé nem illő nap (`irregular`), ami lehet elírás is.
 4. **Nézd végig szemmel is** az eredeti mellett: a dátumokat mind, az utcákból legalább a határeseteket.
 5. A fájl elejére írd megjegyzésbe a forrás címét, és azt is, amit kézzel javítottál vagy kihagytál.
-6. Küldj pull requestet, és linkeld be a hivatalos naptárt.
+6. Küldj pull requestet, és linkeld be a hivatalos naptárt. Beolvasztás után a települést már használók új kiadás nélkül, fél
+   napon belül megkapják a fájlt (`CALENDAR_URL` a [`const.py`](../custom_components/hulladeknaptar/const.py)-ban), ezért csak
+   ellenőrzött naptár kerüljön a `main` ágra.
 
 A scripthez Python 3.13 vagy újabb kell, és `pip install pyyaml pypdf pdfplumber`.
 

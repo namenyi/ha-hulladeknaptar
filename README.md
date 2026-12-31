@@ -14,7 +14,8 @@ Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vác
 **A MOHU Budapest oldaláról, automatikus frissítéssel:** Budaörs. Az oldal egyszerre nagyjából öt hetet mutat, ezért a
 naptárban is ennyi látszik előre.
 
-**Naptárfájlból:** 165 további Pest megyei település 2027-es naptára. Ezek az integráció új kiadásával frissülnek.
+**Naptárfájlból:** 165 további Pest megyei település 2027-es naptára. A javításokat és a következő évi naptárt az
+integráció magától letölti a közös gyűjteményből, amint bekerül; új kiadás csak új településhez kell.
 
 <details>
 <summary>A települések listája</summary>
@@ -139,14 +140,16 @@ negyedévhez nincs naptár.
 
 ## Ha a forrás nem érhető el
 
-Ez a VERTIKAL településeire vonatkozik; a naptárfájlokhoz nem kell internet. Náluk akkor kapsz javítási értesítést, ha két
-héten belül elfogynak az ismert napok, és nincs még meg az új évi fájl.
+**Naptárfájlok:** az idei naptár az integrációval együtt érkezik, ezért internet nélkül is működik. Az integráció 12 óránként
+megnézi a [GitHubon](https://github.com/namenyi/ha-hulladeknaptar), van-e a településedhez újabb fájl, decembertől a következő
+évit is. Ehhez a település nevét küldi el, az utcát nem. Ha két héten belül elfogynak az ismert napok, és még nincs meg az új
+naptár, javítási értesítést kapsz.
 
-Az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e, és csak akkor
+**VERTIKAL:** az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e, és csak akkor
 tölti le újra. Ha a forrás nem elérhető, vagy letiltották, a mentett naptárral megy tovább, óránként újra próbálkozik, a kártya
 pedig kiírja, mikor volt az utolsó sikeres szinkron. A következő évi fájlt decembertől keresi.
 
-Budaörsnél az integráció 12 óránként a saját utcád napjait kérdezi le a
+**Budaörs:** az integráció 12 óránként a saját utcád napjait kérdezi le a
 [MOHU Budapest oldaláról](https://mohubudapest.hu/hulladeknaptar-budaors), vagyis az utca nevét elküldi neki. A már ismert
 napokat elmenti, de ezek kiesés esetén legfeljebb öt hétre elegendők.
 

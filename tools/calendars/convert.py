@@ -18,7 +18,6 @@ from pathlib import Path
 import re
 import sys
 from types import ModuleType
-import unicodedata
 
 import yaml
 
@@ -262,8 +261,7 @@ def dump(data: dict) -> str:
 
 def target(calendar) -> Path:
     """Where the file belongs."""
-    plain = unicodedata.normalize("NFKD", calendar.town.lower()).encode("ascii", "ignore").decode()
-    return CALENDARS / str(calendar.year) / f"{re.sub(r'[^a-z0-9]+', '-', plain).strip('-')}.yaml"
+    return CALENDARS / str(calendar.year) / f"{calendar_file.file_name(calendar.town)}.yaml"
 
 
 def irregular(days: list[date]) -> list[date]:

@@ -10,6 +10,8 @@ LOGGER = logging.getLogger(__package__)
 
 URL = "https://ugyfelszolgalat-vertikalgroup.hu/media/hulladeknaptar/data-{year}.json"
 PAGE = "https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar"
+# The calendar files of the towns: a new one gets to the users without a new version of the integration
+CALENDAR_URL = "https://raw.githubusercontent.com/namenyi/ha-hulladeknaptar/main/custom_components/hulladeknaptar/calendars/{year}/{name}.yaml"
 UPDATE_INTERVAL = timedelta(hours=12)
 RETRY_INTERVAL = timedelta(hours=1)  # while the site is not available
 
