@@ -11,6 +11,8 @@ const KINDS = {
 };
 // From right to left on the pavement, so that the shadows fall well
 const LAYERS = ["fenyo", "zold", "szelektiv", "vegyes"];
+// Seconds before each new try of a picture that did not load, for example while Home Assistant restarts
+const RETRIES = [2, 5, 15, 30, 60];
 
 const TEXT = {
   hu: {
@@ -219,7 +221,7 @@ class HulladeknaptarCard extends HTMLElement {
       const picture = el("div", "picture");
       for (const part of ["auto", ...LAYERS.filter((kind) => kinds.includes(kind))]) {
         const img = document.createElement("img");
-        img.src = `${BASE}img/${part}-${mode}.webp${new URL(import.meta.url).search}`;
+        this._load(img, `${BASE}img/${part}-${mode}.webp${new URL(import.meta.url).search}`);
         img.alt = part === "auto" ? t.alt : "";
         picture.append(img);
       }
@@ -291,6 +293,18 @@ class HulladeknaptarCard extends HTMLElement {
     }
     card.append(list);
     footer();
+  }
+
+  _load(img, src) {
+    let tries = 0;
+    img.addEventListener("error", () => {
+      if (tries === RETRIES.length) return;
+      setTimeout(() => {
+        // Not if the card was drawn again since then
+        if (this.shadowRoot.contains(img)) img.src = src;
+      }, RETRIES[tries++] * 1000);
+    });
+    img.src = src;
   }
 
   // The sensor of the expected bill of the same place. There is none until a bill is uploaded
