@@ -11,7 +11,31 @@ naptára szöveges fájlként adható hozzá. Ha feltöltöd a MOHU számládat,
 **A VERTIKAL naptárából, automatikus frissítéssel:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
 Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház. A listát mindig a naptárból olvassa.
 
-**Naptárfájlból:** Pécel (2027). Ezek az integráció új kiadásával frissülnek.
+**Naptárfájlból:** 164 további Pest megyei település 2027-es naptára. Ezek az integráció új kiadásával frissülnek.
+
+<details>
+<summary>A települések listája</summary>
+
+Abony, Acsa, Albertirsa, Alsónémedi, Apaj, Áporka, Aszód, Bag, Bénye, Bernecebaráti, Biatorbágy, Budajenő, Budakalász,
+Budakeszi, Bugyi, Cegléd, Ceglédbercel, Csemő, Csévharaszt, Csobánka, Csömör, Csővár, Dabas, Dánszentmiklós, Dány,
+Délegyháza, Diósd, Domony, Dömsöd, Dunabogdány, Dunaharaszti, Dunavarsány, Ecser, Érd, Farmos, Felsőpakony, Fót,
+Galgagyörk, Galgahévíz, Galgamácsa, Gomba, Gyál, Gyömrő, Halásztelek, Herceghalom, Hernád, Hévízgyörk, Iklad, Inárcs,
+Ipolydamásd, Ipolytölgyes, Isaszeg, Jászkarajenő, Kakucs, Kartal, Káva, Kemence, Kerepes, Kiskunlacháza, Kismaros,
+Kisoroszi, Kistarcsa, Kocsér, Kóka, Kőröstetétlen, Kóspallag, Leányfalu, Letkés, Lórév, Maglód, Majosháza, Makád,
+Márianosztra, Mende, Mikebuda, Mogyoród, Monor, Monorierdő, Nagybörzsöny, Nagykáta, Nagykőrös, Nagykovácsi, Nagymaros,
+Nagytarcsa, Nyáregyháza, Nyársapát, Ócsa, Örkény, Pánd, Páty, Pécel, Perbál, Perőcsény, Péteri, Pilis, Pilisborosjenő,
+Piliscsaba, Pilisjászfalu, Pilisszántó, Pilisszentiván, Pilisszentkereszt, Pilisszentlászló, Pilisvörösvár,
+Pócsmegyer, Pomáz, Püspökhatvan, Püspökszilágy, Pusztavacs, Pusztazámor, Ráckeve, Remeteszőlős, Solymár, Sóskút,
+Sülysáp, Szentendre, Szentlőrinckáta, Szentmártonkáta, Szigetbecse, Szigetcsép, Szigethalom, Szigetmonostor,
+Szigetszentmárton, Szigetszentmiklós, Szigetújfalu, Szob, Szokolya, Táborfalva, Tahitótfalu, Taksony, Tápióbicske,
+Tápiógyörgye, Tápióság, Tápiószecső, Tápiószele, Tápiószentmárton, Tápiószőlős, Tárnok, Tatárszentgyörgy, Telki, Tésa,
+Tinnye, Tóalmás, Tök, Tököl, Törtel, Tura, Újhartyán, Újlengyel, Újszilvás, Üllő, Úri, Üröm, Váckisújfalu,
+Vácszentlászló, Valkó, Vámosmikola, Vasad, Vecsés, Verőce, Verseg, Visegrád, Zebegény, Zsámbék, Zsámbok.
+
+</details>
+
+Érdnél a szelektív napok hiányoznak, mert a szolgáltató csak címkeresős térképen adja meg őket. Ahol a naptár nem írja le
+utcánként a napokat (például Solymáron, Diósdon vagy Dabason), ott a beállítás a napot kérdezi.
 
 **Nincs köztük a tiéd?** [Add hozzá](docs/naptar-hozzaadasa.md): elég hozzá a szolgáltató PDF-je vagy szöveges naptára.
 
@@ -21,9 +45,9 @@ Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vác
    Assistantban a HACS helyén a beépített *Marketplace* van: ott ugyanígy működik, de egyéni tárolóhoz előbb a GitHubot
    is csatlakoztatni kell.
 2. Indítsd újra a Home Assistantot.
-3. *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Hulladéknaptár.* Válaszd ki a települést (Gödöllőn,
-   Őrbottyánban, Pécelen, Törökbálinton, Vácon és Veresegyházon az utcát is), majd az emlékeztetőket. Ha az utca nem dönti
-   el, melyik körzet a tiéd, azt is megkérdezi.
+3. *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Hulladéknaptár.* Válaszd ki a települést (ahol
+   utcánként más a rend, az utcát is), majd az emlékeztetőket. Ha az utca nem dönti el, melyik körzet a tiéd, azt is
+   megkérdezi.
 4. Frissítsd az oldalt, és add hozzá az irányítópulthoz a *Hulladéknaptár* kártyát.
 
 Több helyet is felvehetsz. Az emlékeztetők később az integráció *Beállítás* gombjával, az *Emlékeztetők* pontban módosíthatók.
