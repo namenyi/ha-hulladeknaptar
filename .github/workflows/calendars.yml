@@ -25,8 +25,8 @@ jobs:
       year: ${{ steps.year.outputs.year }}
       open: ${{ steps.branch.outputs.open }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - run: pip install pyyaml pypdf==7.4.2 pdfplumber
@@ -60,7 +60,7 @@ jobs:
           cat out/report.md >> "$GITHUB_STEP_SUMMARY"
           python tools/calendars/convert.py check > /dev/null
           git ls-files --others --exclude-standard -- "$CALENDARS/$YEAR" | xargs -r cp -t out/files
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: calendars
           path: out
@@ -75,8 +75,8 @@ jobs:
       YEAR: ${{ needs.collect.outputs.year }}
       OPEN: ${{ needs.collect.outputs.open }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           name: calendars
           path: ${{ runner.temp }}/out

@@ -1,24 +1,27 @@
 # Hulladéknaptár – Home Assistant
 
-Hulladéknaptár a Home Assistantban: mikor és mit visznek legközelebb, emlékeztetővel és kártyával. A
-[VERTIKAL Group naptárát](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) (MOHU) magától letölti, más települések
-naptára szöveges fájlként adható hozzá. Ha feltöltöd a MOHU számládat, azt is megmutatja, mennyi lesz a következő.
+Hulladéknaptár a Home Assistantban: mikor és mit visznek legközelebb, emlékeztetővel és kártyával. Szinte egész Pest
+megyében működik, a naptárt magától frissíti. Ha feltöltöd a MOHU számládat, azt is megmutatja, mennyi lesz a következő.
 
 ![A kártya sötét és világos témával](docs/card.webp)
 
 ## Hol működik?
 
-**A VERTIKAL naptárából, automatikus frissítéssel:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
-Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház. A listát mindig a naptárból olvassa.
+186 településen. A naptár háromféle helyről jöhet, a beállításnál ezzel nem kell foglalkoznod:
 
-**A MOHU Budapest oldaláról, automatikus frissítéssel:** Budaörs. Az oldal egyszerre nagyjából öt hetet mutat, ezért a
-naptárban is ennyi látszik előre.
+| Forrás | Települések | Meddig lát előre? |
+|---|---|---|
+| [VERTIKAL Group](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar), élőben | 20 település | egész évre |
+| [MOHU Budapest](https://mohubudapest.hu/hulladeknaptar-budaors), élőben | **Budaörs** | nagyjából öt hétre |
+| A szolgáltatók PDF-jeiből készült [közös gyűjtemény](docs/naptar-hozzaadasa.md) | 165 település | egész évre |
 
-**Naptárfájlból:** 165 további Pest megyei település 2027-es naptára. A javításokat és a következő évi naptárt az
-integráció magától letölti a közös gyűjteményből, amint bekerül; új kiadás csak új településhez kell.
+**VERTIKAL:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada, Sződ, Sződliget,
+Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház.
+
+**Budaörs:** a MOHU Budapest oldala utcánként adja meg a napokat, ezért itt az utcát is ki kell választani.
 
 <details>
-<summary>A települések listája</summary>
+<summary><b>A közös gyűjtemény 165 települése</b></summary>
 
 Abony, Acsa, Albertirsa, Alsónémedi, Apaj, Áporka, Aszód, Bag, Bénye, Bernecebaráti, Biatorbágy, Budajenő, Budakalász,
 Budakeszi, Bugyi, Cegléd, Ceglédbercel, Csemő, Csévharaszt, Csobánka, Csömör, Csővár, Dabas, Dánszentmiklós, Dány,
@@ -38,12 +41,21 @@ Váckisújfalu, Vácszentlászló, Valkó, Vámosmikola, Vasad, Vecsés, Verőce
 
 </details>
 
-Érdnél a szelektív napok hiányoznak, mert a szolgáltató csak címkeresős térképen adja meg őket. Ahol a naptár nem írja le
-utcánként a napokat (például Solymáron, Diósdon vagy Dabason), ott a beállítás a napot kérdezi.
+A gyűjteménybe bekerülő javításokat és új évi naptárakat az integráció magától letölti; új kiadás csak új településhez kell.
+
+**Amire figyelj:**
+
+- **Göd és Dunakeszi** még hiányzik.
+- **Érdnél** nincsenek szelektív napok, mert a szolgáltató csak címkeresős térképen adja meg őket.
+- Ahol a naptár nem írja le utcánként a napokat (például Solymáron, Diósdon vagy Dabason), ott a beállítás a napot kérdezi.
+- **Pomázon és Szentendrén** már reggel 4:00-ra kint kell lennie a kukának, a kártya és az értesítések viszont mindenhol 5:00-t
+  írnak. Itt a reggeli emlékeztetőt állítsd 4:00 elé. Százhalombattán 6:00 a határidő.
 
 **Nincs köztük a tiéd?** [Add hozzá](docs/naptar-hozzaadasa.md): elég hozzá a szolgáltató PDF-je vagy szöveges naptára.
 
 ## Telepítés
+
+Home Assistant 2026.3 vagy újabb kell hozzá.
 
 1. HACS → ⋮ → *Egyéni tárolók* → add hozzá ennek a repónak a címét *Integráció* típussal, majd töltsd le. Újabb Home
    Assistantban a HACS helyén a beépített *Marketplace* van: ott ugyanígy működik, de egyéni tárolóhoz előbb a GitHubot
@@ -58,7 +70,8 @@ Több helyet is felvehetsz. Az emlékeztetők később az integráció *Beállí
 
 ## Mit ad?
 
-- **Szenzorok:** a következő szállítás, az egyes fajták következő napja, az utolsó szinkron ideje.
+- **Szenzorok:** a következő szállítás, az egyes fajták következő napja, élő forrásnál az utolsó szinkron
+  ideje.
 - **Naptár** a szállítási napokkal.
 - **Emlékeztetők:** előző este (18:00) és a szállítás reggelén (4:45), a kiválasztott eszközökre. Eszköz nélkül a Home
   Assistantban jelenik meg az értesítés.
@@ -133,25 +146,28 @@ Amit nem ért biztosan, azt nem menti el.
 | *nem MOHU hulladékszállítási számla, vagy szkennelt kép* | Az eredeti PDF kell, nem fotó vagy szkennelt példány |
 | *másik településre szól* | Annál a helynél töltsd fel, amelyikhez a számla tartozik |
 | *olyan tétel van, amit még nem ismerek* | Egyelőre egy kukát és heti egy ürítést ismer, más díj nélkül |
-| *az elrendezését nem ismerem*, *az összegei nem jönnek ki* | Nyiss egy [hibajegyet](https://github.com/tamasmarton/ha-hulladeknaptar/issues), de a számlát ne csatold: személyes adat van rajta |
+| *az elrendezését nem ismerem*, *az összegei nem jönnek ki* | Nyiss egy [hibajegyet](../../issues), de a számlát ne csatold: személyes adat van rajta |
 
 A felismerés erdőkertesi, 120 literes kukáról szóló számlákkal készült. Ha a *Várható számla* értéke „ismeretlen”, a folyó
-negyedévhez nincs naptár.
+negyedévhez nincs naptár. Budaörsnél ez a megszokott, mert öt hétből nem számolható ki egy negyedév: ott csak akkor van
+összeg, ha a feltöltött számlában benne volt az adott évi hulladéknaptár.
 
-## Ha a forrás nem érhető el
+## Frissítés és adatvédelem
 
-**Naptárfájlok:** az idei naptár az integrációval együtt érkezik, ezért internet nélkül is működik. Az integráció 12 óránként
+**Közös gyűjtemény:** az idei naptár az integrációval együtt érkezik, ezért internet nélkül is működik. Az integráció 12 óránként
 megnézi a [GitHubon](https://github.com/namenyi/ha-hulladeknaptar), van-e a településedhez újabb fájl, decembertől a következő
 évit is. Ehhez a település nevét küldi el, az utcát nem. Ha két héten belül elfogynak az ismert napok, és még nincs meg az új
 naptár, javítási értesítést kapsz.
 
-**VERTIKAL:** az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e, és csak akkor
-tölti le újra. Ha a forrás nem elérhető, vagy letiltották, a mentett naptárral megy tovább, óránként újra próbálkozik, a kártya
-pedig kiírja, mikor volt az utolsó sikeres szinkron. A következő évi fájlt decembertől keresi.
+**VERTIKAL:** az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e,
+és csak akkor tölti le újra. A következő évi fájlt decembertől keresi. Sem a települést, sem az utcát nem küldi el.
 
 **Budaörs:** az integráció 12 óránként a saját utcád napjait kérdezi le a
 [MOHU Budapest oldaláról](https://mohubudapest.hu/hulladeknaptar-budaors), vagyis az utca nevét elküldi neki. A már ismert
 napokat elmenti, de ezek kiesés esetén legfeljebb öt hétre elegendők.
+
+Ha a két élő forrás valamelyike nem érhető el, az integráció a mentett napokkal megy tovább, óránként újra próbálkozik, a
+kártya pedig kiírja, mikor volt az utolsó sikeres szinkron.
 
 ## Jó tudni
 
@@ -172,6 +188,7 @@ uv venv --python 3.14 && uv pip install -r requirements-test.txt
 If the tests stop with an error about `habluetooth`, install the version in Home Assistant's `package_constraints.txt`, as
 [the workflow](.github/workflows/check.yml) does.
 
-The calendar files are checked with `python tools/calendars/convert.py check`; see [the guide](docs/naptar-hozzaadasa.md).
+The calendar files are checked with `python tools/calendars/convert.py check`; see [the guide](docs/naptar-hozzaadasa.md). In December and January
+[a workflow](.github/workflows/calendars.yml) collects the new ones in a pull request.
 
 The pictures are rendered with Blender: see the head of [`truck.py`](tools/pictures/truck.py).
