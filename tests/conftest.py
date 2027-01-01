@@ -34,6 +34,49 @@ async def _hass(hass):
     hass.config.components.add("frontend")
 
 
+LOCAL_FILE = """
+town: Körzetes
+year: 2027
+provider: Minta Kft.
+page: https://example.com/naptar
+collections:
+  fenyo: {dates: {1: [8]}}
+zonings:
+  - name: Vegyes
+    districts:
+      - name: I. (szerda)
+        collections: {vegyes: {weekly: szerda}}
+        streets: [Fő utca, Hosszú utca, Tó utca (páros oldal)]
+      - name: II. (csütörtök)
+        collections: {vegyes: {weekly: csütörtök, except: {1: [7]}, dates: {1: [9]}}}
+        streets: [Ág utca, Kettős utca]
+  - name: Papír és műanyag
+    districts:
+      - name: Észak
+        collections: {papir: {dates: {1: [7]}}, muanyag: {dates: {1: [14]}}}
+        streets: [Ág utca, Hosszú utca (1. szakasz), Kettős utca, Tó utca]
+      - name: Dél
+        collections: {papir: {dates: {1: [6]}}, muanyag: {dates: {1: [13]}}}
+        streets: [Fő utca, Hosszú utca (2. szakasz), Kettős utca]
+"""
+
+
+@pytest.fixture(autouse=True)
+def calendars(tmp_path):
+    """The folder of the town files: empty unless a test puts something there."""
+    with patch("custom_components.hulladeknaptar.local.FOLDER", tmp_path):
+        yield tmp_path
+
+
+@pytest.fixture
+def local(calendars):
+    """A town with two independent zonings."""
+    path = calendars / "2027" / "korzetes.yaml"
+    path.parent.mkdir()
+    path.write_text(LOCAL_FILE, encoding="utf-8")
+    return path
+
+
 @pytest.fixture
 def source(aioclient_mock):
     """The provider's site: only the file of 2027."""

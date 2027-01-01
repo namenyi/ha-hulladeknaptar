@@ -1,15 +1,46 @@
 # Hulladéknaptár – Home Assistant
 
-A [VERTIKAL Group hulladéknaptára](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) (MOHU) a Home Assistantban: mikor
-és mit visznek legközelebb, emlékeztetővel és kártyával. Ha feltöltöd a
-MOHU számládat, azt is megmutatja, mennyi lesz a következő.
+Hulladéknaptár a Home Assistantban: mikor és mit visznek legközelebb, emlékeztetővel és kártyával. A
+[VERTIKAL Group naptárát](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) (MOHU) magától letölti, más települések
+naptára szöveges fájlként adható hozzá. Ha feltöltöd a MOHU számládat, azt is megmutatja, mennyi lesz a következő.
 
 ![A kártya sötét és világos témával](docs/card.webp)
 
 ## Hol működik?
 
-A naptárban szereplő településeken: Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
+**A VERTIKAL naptárából, automatikus frissítéssel:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada,
 Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház. A listát mindig a naptárból olvassa.
+
+**A MOHU Budapest oldaláról, automatikus frissítéssel:** Budaörs. Az oldal egyszerre nagyjából öt hetet mutat, ezért a
+naptárban is ennyi látszik előre.
+
+**Naptárfájlból:** 165 további Pest megyei település 2027-es naptára. Ezek az integráció új kiadásával frissülnek.
+
+<details>
+<summary>A települések listája</summary>
+
+Abony, Acsa, Albertirsa, Alsónémedi, Apaj, Áporka, Aszód, Bag, Bénye, Bernecebaráti, Biatorbágy, Budajenő, Budakalász,
+Budakeszi, Bugyi, Cegléd, Ceglédbercel, Csemő, Csévharaszt, Csobánka, Csömör, Csővár, Dabas, Dánszentmiklós, Dány,
+Délegyháza, Diósd, Domony, Dömsöd, Dunabogdány, Dunaharaszti, Dunavarsány, Ecser, Érd, Farmos, Felsőpakony, Fót,
+Galgagyörk, Galgahévíz, Galgamácsa, Gomba, Gyál, Gyömrő, Halásztelek, Herceghalom, Hernád, Hévízgyörk, Iklad, Inárcs,
+Ipolydamásd, Ipolytölgyes, Isaszeg, Jászkarajenő, Kakucs, Kartal, Káva, Kemence, Kerepes, Kiskunlacháza, Kismaros,
+Kisoroszi, Kistarcsa, Kocsér, Kóka, Kőröstetétlen, Kóspallag, Leányfalu, Letkés, Lórév, Maglód, Majosháza, Makád,
+Márianosztra, Mende, Mikebuda, Mogyoród, Monor, Monorierdő, Nagybörzsöny, Nagykáta, Nagykőrös, Nagykovácsi, Nagymaros,
+Nagytarcsa, Nyáregyháza, Nyársapát, Ócsa, Örkény, Pánd, Páty, Pécel, Perbál, Perőcsény, Péteri, Pilis, Pilisborosjenő,
+Piliscsaba, Pilisjászfalu, Pilisszántó, Pilisszentiván, Pilisszentkereszt, Pilisszentlászló, Pilisvörösvár,
+Pócsmegyer, Pomáz, Püspökhatvan, Püspökszilágy, Pusztavacs, Pusztazámor, Ráckeve, Remeteszőlős, Solymár, Sóskút,
+Sülysáp, Százhalombatta, Szentendre, Szentlőrinckáta, Szentmártonkáta, Szigetbecse, Szigetcsép, Szigethalom,
+Szigetmonostor, Szigetszentmárton, Szigetszentmiklós, Szigetújfalu, Szob, Szokolya, Táborfalva, Tahitótfalu, Taksony,
+Tápióbicske, Tápiógyörgye, Tápióság, Tápiószecső, Tápiószele, Tápiószentmárton, Tápiószőlős, Tárnok, Tatárszentgyörgy,
+Telki, Tésa, Tinnye, Tóalmás, Tök, Tököl, Törtel, Tura, Újhartyán, Újlengyel, Újszilvás, Üllő, Úri, Üröm,
+Váckisújfalu, Vácszentlászló, Valkó, Vámosmikola, Vasad, Vecsés, Verőce, Verseg, Visegrád, Zebegény, Zsámbék, Zsámbok.
+
+</details>
+
+Érdnél a szelektív napok hiányoznak, mert a szolgáltató csak címkeresős térképen adja meg őket. Ahol a naptár nem írja le
+utcánként a napokat (például Solymáron, Diósdon vagy Dabason), ott a beállítás a napot kérdezi.
+
+**Nincs köztük a tiéd?** [Add hozzá](docs/naptar-hozzaadasa.md): elég hozzá a szolgáltató PDF-je vagy szöveges naptára.
 
 ## Telepítés
 
@@ -17,8 +48,9 @@ Sződ, Sződliget, Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vác
    Assistantban a HACS helyén a beépített *Marketplace* van: ott ugyanígy működik, de egyéni tárolóhoz előbb a GitHubot
    is csatlakoztatni kell.
 2. Indítsd újra a Home Assistantot.
-3. *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Hulladéknaptár.* Válaszd ki a települést (Gödöllőn,
-   Őrbottyánban, Törökbálinton, Vácon és Veresegyházon az utcát is), majd az emlékeztetőket.
+3. *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Hulladéknaptár.* Válaszd ki a települést (ahol
+   utcánként más a rend, az utcát is), majd az emlékeztetőket. Ha az utca nem dönti el, melyik körzet a tiéd, azt is
+   megkérdezi.
 4. Frissítsd az oldalt, és add hozzá az irányítópulthoz a *Hulladéknaptár* kártyát.
 
 Több helyet is felvehetsz. Az emlékeztetők később az integráció *Beállítás* gombjával, az *Emlékeztetők* pontban módosíthatók.
@@ -107,14 +139,22 @@ negyedévhez nincs naptár.
 
 ## Ha a forrás nem érhető el
 
+Ez a VERTIKAL településeire vonatkozik; a naptárfájlokhoz nem kell internet. Náluk akkor kapsz javítási értesítést, ha két
+héten belül elfogynak az ismert napok, és nincs még meg az új évi fájl.
+
 Az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e, és csak akkor
 tölti le újra. Ha a forrás nem elérhető, vagy letiltották, a mentett naptárral megy tovább, óránként újra próbálkozik, a kártya
 pedig kiírja, mikor volt az utolsó sikeres szinkron. A következő évi fájlt decembertől keresi.
 
+Budaörsnél az integráció 12 óránként a saját utcád napjait kérdezi le a
+[MOHU Budapest oldaláról](https://mohubudapest.hu/hulladeknaptar-budaors), vagyis az utca nevét elküldi neki. A már ismert
+napokat elmenti, de ezek kiesés esetén legfeljebb öt hétre elegendők.
+
 ## Jó tudni
 
-Nem hivatalos projekt, nincs kapcsolatban a VERTIKAL Grouppal vagy a MOHU-val. A naptár az ő adatuk; eltérés esetén az ő
-[oldaluk](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar) a mérvadó.
+Nem hivatalos projekt, nincs kapcsolatban a VERTIKAL Grouppal vagy a MOHU-val. A naptár a szolgáltatóké; eltérés
+esetén az ő naptáruk a mérvadó ([VERTIKAL](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar),
+[MOHU Budapest](https://www.mohubudapest.hu)).
 
 A kód és a képek [MIT licenc](LICENSE) alatt használhatók; ez a naptár adataira nem vonatkozik. A képen látható SULO a
 gyártó védjegye; a projektnek a céghez sincs köze.
@@ -128,5 +168,7 @@ uv venv --python 3.14 && uv pip install -r requirements-test.txt
 
 If the tests stop with an error about `habluetooth`, install the version in Home Assistant's `package_constraints.txt`, as
 [the workflow](.github/workflows/check.yml) does.
+
+The calendar files are checked with `python tools/calendars/convert.py check`; see [the guide](docs/naptar-hozzaadasa.md).
 
 The pictures are rendered with Blender: see the head of [`truck.py`](tools/pictures/truck.py).

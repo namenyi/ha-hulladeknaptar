@@ -28,6 +28,9 @@ TEXT = {
     "hu": {
         "vegyes": "vegyes",
         "szelektiv": "szelektív",
+        "papir": "papír",
+        "muanyag": "műanyag",
+        "uveg": "üveg",
         "zold": "zöldhulladék",
         "fenyo": "fenyőfa",
         "evening": ("Holnap viszik: {kinds}", "Tedd ki ma este, legkésőbb reggel 5:00-ig kint kell lennie."),
@@ -36,6 +39,9 @@ TEXT = {
     "en": {
         "vegyes": "general waste",
         "szelektiv": "recycling",
+        "papir": "paper",
+        "muanyag": "plastic",
+        "uveg": "glass",
         "zold": "garden waste",
         "fenyo": "Christmas tree",
         "evening": ("Collected tomorrow: {kinds}", "Put it out tonight: it has to be out by 5:00."),

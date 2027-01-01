@@ -53,7 +53,7 @@ async def test_only_next_year(hass, source, freezer):
 
 async def test_no_source(hass, aioclient_mock):
     aioclient_mock.get(URL.format(year=2027), exc=TimeoutError)
-    assert (await _start(hass))["reason"] == "cannot_connect"
+    assert (await _start(hass))["errors"] == {"base": "vertikal_unavailable"}
 
 
 async def test_twice(hass, source):

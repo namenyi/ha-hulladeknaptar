@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Town",
-        "description": "Choose from the towns in [the calendar of VERTIKAL Group]({page}).",
+        "description": "Choose from the towns in [the calendar of VERTIKAL Group]({page}), those added by the community, and Budaörs.",
         "data": {
           "town": "Town"
         }
@@ -15,9 +15,16 @@
           "street": "Street"
         }
       },
+      "street_or_district": {
+        "title": "Street",
+        "description": "{town} has several districts. If your street is not on the list, leave it empty: then you can choose the district.",
+        "data": {
+          "street": "Street"
+        }
+      },
       "district": {
         "title": "District",
-        "description": "{street} belongs to more than one district. Which one is yours?",
+        "description": "**{about}**\n\nMore than one district is possible here. Which one is yours?",
         "data": {
           "district": "District"
         }
@@ -38,11 +45,12 @@
       }
     },
     "abort": {
-      "already_configured": "This place is already set up.",
-      "cannot_connect": "The calendar cannot be downloaded now. Try again later."
+      "already_configured": "This place is already set up."
     },
     "error": {
-      "not_in_list": "Choose from the list."
+      "not_in_list": "Choose from the list.",
+      "vertikal_unavailable": "The calendar of VERTIKAL is not available now, so its towns are missing from the list. If yours is one of them, try again later.",
+      "cannot_connect": "The calendar cannot be downloaded now. Try again later."
     }
   },
   "options": {
@@ -125,6 +133,15 @@
       "szelektiv": {
         "name": "Recycling"
       },
+      "papir": {
+        "name": "Paper"
+      },
+      "muanyag": {
+        "name": "Plastic"
+      },
+      "uveg": {
+        "name": "Glass"
+      },
       "zold": {
         "name": "Garden waste"
       },
@@ -143,6 +160,10 @@
     "place_not_found": {
       "title": "{place} is not in the new waste calendar",
       "description": "The provider's calendar does not have {place}. It may have been renamed or moved to another district. Check [the calendar]({page}), then delete this place from the integration and add it again. Until then the days already known stay valid."
+    },
+    "runs_out": {
+      "title": "{place}: the known collection days run out",
+      "description": "The calendar of this town comes with the integration, and this version has no newer one. See if there is an update of the integration. If not, you can add it from the provider's [new calendar]({page}): the project's page tells how."
     }
   }
 }
