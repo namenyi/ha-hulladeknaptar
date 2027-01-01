@@ -12,7 +12,18 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Protocol
 
-from .const import CONF_DISTRICT, CONF_DISTRICTS, CONF_SOURCE, CONF_STREET, CONF_TOWN, KINDS, VERTIKAL_KINDS
+from .const import (
+    CONF_DISTRICT,
+    CONF_DISTRICTS,
+    CONF_PROVIDER,
+    CONF_SLUG,
+    CONF_SOURCE,
+    CONF_STREET,
+    CONF_TOWN,
+    KINDS,
+    PROVIDER_SZELEKTIV,
+    VERTIKAL_KINDS,
+)
 
 type Days = dict[str, list[date]]
 
@@ -40,6 +51,7 @@ class Place:
     street: str | None = None
     districts: tuple[str, ...] = ()
     source: str = VERTIKAL
+    slug: str | None = None  # the address of the town's page, where the source needs it
 
     @property
     def name(self) -> str:
@@ -51,13 +63,16 @@ class Place:
         """The same place cannot be added twice."""
         if self.source == VERTIKAL:
             return "|".join((self.town, self.street or "", *(self.districts or ("",))))
+        if self.source == PROVIDER_SZELEKTIV:
+            return f"{PROVIDER_SZELEKTIV}|{self.slug}"
         return "|".join((self.source, self.town, self.street or "", *self.districts))
 
     def as_data(self) -> dict[str, Any]:
-        """For the config entry. The places of VERTIKAL keep the format they had when it was the only source."""
-        if self.source == VERTIKAL:
+        """For the config entry. The places of VERTIKAL and Szelektív keep the format they had before there were more sources."""
+        if self.source in (VERTIKAL, PROVIDER_SZELEKTIV):
             district = self.districts[0] if self.districts else None
-            return {CONF_TOWN: self.town, CONF_STREET: self.street, CONF_DISTRICT: district}
+            data = {CONF_TOWN: self.town, CONF_STREET: self.street, CONF_DISTRICT: district}
+            return data | ({CONF_PROVIDER: self.source, CONF_SLUG: self.slug} if self.slug else {})
         return {
             CONF_SOURCE: self.source,
             CONF_TOWN: self.town,
@@ -70,7 +85,8 @@ class Place:
         """From the config entry."""
         district = data.get(CONF_DISTRICT)
         districts = tuple(data.get(CONF_DISTRICTS) or ([district] if district else []))
-        return cls(data[CONF_TOWN], data.get(CONF_STREET), districts, data.get(CONF_SOURCE, VERTIKAL))
+        source = data.get(CONF_SOURCE) or data.get(CONF_PROVIDER) or VERTIKAL
+        return cls(data[CONF_TOWN], data.get(CONF_STREET), districts, source, data.get(CONF_SLUG))
 
 
 @dataclass(frozen=True, slots=True)

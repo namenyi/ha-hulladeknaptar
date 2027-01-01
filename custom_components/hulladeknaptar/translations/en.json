@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Town",
-        "description": "Choose from the towns in [the calendar of VERTIKAL Group]({page}), those added by the community, and Budaörs.",
+        "description": "Choose from the towns of [VERTIKAL Group]({page}) and [Szelektív Nonprofit Kft.]({szelektiv}), those added by the community, and Budaörs.",
         "data": {
           "town": "Town"
         }
@@ -49,8 +49,10 @@
     },
     "error": {
       "not_in_list": "Choose from the list.",
-      "vertikal_unavailable": "The calendar of VERTIKAL is not available now, so its towns are missing from the list. If yours is one of them, try again later.",
-      "cannot_connect": "The calendar cannot be downloaded now. Try again later."
+      "unavailable": "Not available now: {missing}. Some towns may be missing from the list. If yours is one of them, try again later.",
+      "cannot_connect": "The calendar cannot be downloaded now. Try again later.",
+      "no_calendar": "The provider's site has no calendar of this town for this year or the next one.",
+      "not_understood": "The calendar of this town cannot be read with certainty, for example because it has several districts."
     }
   },
   "options": {

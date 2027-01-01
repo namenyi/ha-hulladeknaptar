@@ -14,12 +14,13 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN
+from .const import DOMAIN, PROVIDER_SZELEKTIV
 from .coordinator import HulladekConfigEntry, HulladekCoordinator, bill_store, store
 from .local import LOCAL, async_get_local
 from .reminder import async_setup_reminders
 from .schedule import VERTIKAL, Place
 from .source import KEY, async_get_source
+from .szelektiv import SzelektivSource
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
@@ -65,5 +66,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HulladekConfigEntry) ->
         hass.data.pop(KEY)
     if place.source == LOCAL and all((other.source, other.town) != (LOCAL, place.town) for other in others):
         await async_get_local(hass).async_forget(place.town)
+    if place.source == PROVIDER_SZELEKTIV:
+        await SzelektivSource(hass).async_forget(place)
     for issue in ("place_not_found", "runs_out"):
         ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry.entry_id}")

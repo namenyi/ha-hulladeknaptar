@@ -94,6 +94,8 @@ class MohuSource:
     """Not shared: each place asks for its own street."""
 
     key = MOHU
+    name = "MOHU Budapest"
+    slug = None
     kinds = tuple(SERVICES.values())
     online = True
     rolling = True
@@ -126,7 +128,7 @@ class MohuSource:
             self.available = True
             self.last_sync = dt_util.utcnow()
 
-    async def async_prepare(self, town: str) -> bool:
+    async def async_prepare(self, town: str) -> str | None:
         """Load the streets."""
         try:
             async with async_get_clientsession(self._hass).get(MOHU_PAGE, timeout=TIMEOUT) as response:
@@ -134,8 +136,8 @@ class MohuSource:
                 self._calendar.names = read_streets(await response.text())
         except (ClientError, TimeoutError, ValueError, InvalidFile) as err:
             LOGGER.warning("The streets of %s are not available: %s", TOWN, str(err) or type(err).__name__)
-            return False
-        return True
+            return "cannot_connect"
+        return None
 
     def towns(self) -> dict[str, MohuCalendar]:
         """The only one; its streets are loaded when it is chosen."""
@@ -155,7 +157,7 @@ class MohuSource:
 
     def credit(self, place: Place) -> tuple[str, str]:
         """Who publishes the days, and where."""
-        return "MOHU Budapest", MOHU_PAGE
+        return self.name, MOHU_PAGE
 
     def out_by(self, place: Place) -> str:
         """The same everywhere."""

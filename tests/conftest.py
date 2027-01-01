@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hulladeknaptar.const import CALENDAR_URL, DEFAULT_OPTIONS, DOMAIN, URL
+from custom_components.hulladeknaptar.const import CALENDAR_URL, DEFAULT_OPTIONS, DOMAIN, SZELEKTIV_LIST, URL
 
 DATA = {
     "year": 2027,
@@ -100,3 +100,9 @@ def entry(hass):
     )
     entry.add_to_hass(hass)
     return entry
+
+
+@pytest.fixture(autouse=True)
+def szelektiv_list(aioclient_mock):
+    """The towns of Szelektív Nonprofit Kft., for the setup of the others."""
+    aioclient_mock.get(SZELEKTIV_LIST, text='<a href="/telepules/masfalva" data-settlement-name="Másfalva">Másfalva</a>')
