@@ -16,6 +16,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
 from .coordinator import HulladekConfigEntry, HulladekCoordinator, bill_store, store
+from .local import LOCAL, async_get_local
 from .reminder import async_setup_reminders
 from .schedule import VERTIKAL, Place
 from .source import KEY, async_get_source
@@ -57,8 +58,12 @@ async def async_remove_entry(hass: HomeAssistant, entry: HulladekConfigEntry) ->
     """Remove what is left of a place."""
     await store(hass, entry.entry_id).async_remove()
     await bill_store(hass, entry.entry_id).async_remove()
-    if all(Place.from_data(other.data).source != VERTIKAL for other in hass.config_entries.async_entries(DOMAIN)):
+    place = Place.from_data(entry.data)
+    others = [Place.from_data(other.data) for other in hass.config_entries.async_entries(DOMAIN)]
+    if all(other.source != VERTIKAL for other in others):
         await async_get_source(hass).async_remove()
         hass.data.pop(KEY)
+    if place.source == LOCAL and all((other.source, other.town) != (LOCAL, place.town) for other in others):
+        await async_get_local(hass).async_forget(place.town)
     for issue in ("place_not_found", "runs_out"):
         ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry.entry_id}")

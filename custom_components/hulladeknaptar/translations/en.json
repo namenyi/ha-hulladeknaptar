@@ -163,7 +163,7 @@
     },
     "runs_out": {
       "title": "{place}: the known collection days run out",
-      "description": "The calendar of this town comes with the integration, and this version has no newer one. See if there is an update of the integration. If not, you can add it from the provider's [new calendar]({page}): the project's page tells how."
+      "description": "Next year's calendar is not in the shared collection yet. The integration keeps looking for it and downloads it as soon as it is there; you do not have to do anything. If it is already on [the provider's page]({page}), you can send it in: the project's page tells how."
     }
   }
 }

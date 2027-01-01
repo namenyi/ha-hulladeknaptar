@@ -119,6 +119,8 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
             errors["base"] = "cannot_connect"
         elif user_input is not None:
             self._town = user_input[CONF_TOWN]
+            source = self._towns[self._town][0]
+            self._towns[self._town] = (source, source.towns()[self._town])  # there may be a newer one now
             if not self._calendar.streets(self._town):
                 return await self._ask_districts()
             return await (self.async_step_street() if self._calendar.street_required else self.async_step_street_or_district())

@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hulladeknaptar.const import DEFAULT_OPTIONS, DOMAIN, URL
+from custom_components.hulladeknaptar.const import CALENDAR_URL, DEFAULT_OPTIONS, DOMAIN, URL
 
 DATA = {
     "year": 2027,
@@ -69,8 +69,10 @@ def calendars(tmp_path):
 
 
 @pytest.fixture
-def local(calendars):
-    """A town with two independent zonings."""
+def local(calendars, aioclient_mock):
+    """A town with two independent zonings, and nothing newer in the repository."""
+    for year in (2027, 2028):
+        aioclient_mock.get(CALENDAR_URL.format(year=year, name="korzetes"), status=HTTPStatus.NOT_FOUND)
     path = calendars / "2027" / "korzetes.yaml"
     path.parent.mkdir()
     path.write_text(LOCAL_FILE, encoding="utf-8")

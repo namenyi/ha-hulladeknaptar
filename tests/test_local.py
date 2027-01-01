@@ -7,7 +7,7 @@ import re
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hulladeknaptar.const import DEFAULT_OPTIONS, DOMAIN, KINDS, URL
+from custom_components.hulladeknaptar.const import CALENDAR_URL, DEFAULT_OPTIONS, DOMAIN, KINDS, URL
 from custom_components.hulladeknaptar.reminder import TEXT
 from custom_components.hulladeknaptar.schedule import Place
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
@@ -34,6 +34,18 @@ def place(hass, local):
     return entry
 
 
+def address(year):
+    """Where the file of the town is in the repository."""
+    return CALENDAR_URL.format(year=year, name="korzetes")
+
+
+def _publish(aioclient_mock, year, **kwargs):
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(address(year), **kwargs)
+    for other in {2027, 2028} - {year}:
+        aioclient_mock.get(address(other), status=404)
+
+
 async def _start(hass):
     return await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
 
@@ -49,6 +61,10 @@ async def _setup(hass, entry):
 
 def _entity_id(hass, key, platform="sensor"):
     return er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"kor_{key}")
+
+
+def _state_of(hass, key):
+    return hass.states.get(_entity_id(hass, key)).state
 
 
 def _issue(hass, key):
@@ -116,7 +132,7 @@ async def test_setup_without_vertikal(hass, aioclient_mock, local):
 
 
 async def test_entities(hass, aioclient_mock, place):
-    """Only the kinds of the town, and no request to VERTIKAL."""
+    """Only the kinds of the town, and a request only for its own file."""
     await _setup(hass, place)
     state = hass.states.get(_entity_id(hass, "next"))
     assert state.state == "2027-01-06"
@@ -128,7 +144,7 @@ async def test_entities(hass, aioclient_mock, place):
     assert state.attributes["attribution"] == "Minta Kft."
     assert _entity_id(hass, "muanyag")
     assert not any(_entity_id(hass, key) for key in ("szelektiv", "uveg", "zold", "last_sync"))
-    assert not aioclient_mock.mock_calls
+    assert [str(call[1]) for call in aioclient_mock.mock_calls] == [address(2027)]
     assert not _issue(hass, "runs_out")
 
 
@@ -152,6 +168,77 @@ async def test_next_year(hass, place, local, freezer):
     assert hass.states.get(_entity_id(hass, "vegyes")).state == "2027-12-29"
     assert hass.states.get(_entity_id(hass, "papir")).state == "2028-01-06"
     assert not _issue(hass, "runs_out")
+
+
+async def test_next_year_is_downloaded(hass, aioclient_mock, place, freezer, hass_storage):
+    """It is used without a new version, kept over a restart, and only downloaded again when it changes."""
+    freezer.move_to("2027-12-20 12:00:00+01:00")
+    await _setup(hass, place)
+    assert _issue(hass, "runs_out")
+    text = LOCAL_FILE.replace("2027", "2028").replace("{1: [7]}, dates: {1: [9]}", "{1: [6]}")
+    _publish(aioclient_mock, 2028, text=text, headers={"ETag": '"a"'})
+    freezer.move_to("2027-12-21 12:00:00+01:00")
+    await place.runtime_data.async_refresh()
+    assert not _issue(hass, "runs_out")
+    assert _state_of(hass, "papir") == "2028-01-06"
+    assert list(hass_storage["hulladeknaptar.calendars"]["data"]) == [address(2028)]
+
+    await hass.config_entries.async_unload(place.entry_id)
+    hass.data.pop("hulladeknaptar.local")
+    hass_storage.pop("hulladeknaptar.kor")
+    _publish(aioclient_mock, 2028, status=304)
+    await _setup(hass, place)
+    assert _state_of(hass, "papir") == "2028-01-06"
+    assert [call[3].get("If-None-Match") for call in aioclient_mock.mock_calls] == [None, '"a"']
+
+
+async def test_correction_is_downloaded(hass, aioclient_mock, place):
+    """The file of the repository is used in place of the one in the folder."""
+    _publish(aioclient_mock, 2027, text=LOCAL_FILE.replace("weekly: szerda", "weekly: péntek"))
+    await _setup(hass, place)
+    assert _state_of(hass, "vegyes") == "2027-01-08"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"exc": TimeoutError()},
+        {"status": 500},
+        {"text": "<html>"},
+        {"text": LOCAL_FILE.replace("town: Körzetes", "town: Más")},
+        {"text": LOCAL_FILE.replace("year: 2027", "year: 2026")},
+        {"content": b"\xff\xfe"},
+    ],
+)
+async def test_bad_download(hass, aioclient_mock, place, answer, hass_storage):
+    """The known file stays, and nobody is alarmed on the card."""
+    _publish(aioclient_mock, 2027, **answer)
+    await _setup(hass, place)
+    state = hass.states.get(_entity_id(hass, "next"))
+    assert (state.state, state.attributes["source_available"]) == ("2027-01-06", True)
+    assert "hulladeknaptar.calendars" not in hass_storage
+
+
+async def test_setup_from_an_old_file(hass, source, aioclient_mock, local, freezer):
+    """In the new year the folder may only have last year's file."""
+    freezer.move_to("2028-01-05 12:00:00+01:00")
+    result = await _next(hass, await _start(hass), {"town": "Körzetes"})
+    assert (result["step_id"], result["errors"]) == ("user", {"base": "cannot_connect"})
+    freezer.move_to("2028-01-05 14:00:00+01:00")
+    text = LOCAL_FILE.replace("2027", "2028").replace("{1: [7]}, dates: {1: [9]}", "{1: [6]}").replace("Fő utca", "Új utca")
+    _publish(aioclient_mock, 2028, text=text)
+    result = await _next(hass, result, {"town": "Körzetes"})
+    assert result["step_id"] == "street_or_district"
+    [selector] = result["data_schema"].schema.values()
+    assert "Új utca" in [option["value"] for option in selector.config["options"]]
+
+
+async def test_downloads_go_with_the_last_place(hass, aioclient_mock, place, hass_storage):
+    _publish(aioclient_mock, 2027, text=LOCAL_FILE)
+    await _setup(hass, place)
+    assert "hulladeknaptar.calendars" in hass_storage
+    await hass.config_entries.async_remove(place.entry_id)
+    assert "hulladeknaptar.calendars" not in hass_storage
 
 
 async def test_street_disappears(hass, place, local, freezer):

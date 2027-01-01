@@ -163,7 +163,7 @@
     },
     "runs_out": {
       "title": "{place}: elfogynak az ismert szállítási napok",
-      "description": "Ennek a településnek a naptára az integrációval együtt frissül, és ebben a kiadásban nincs újabb. Nézd meg, van-e frissítés az integrációhoz. Ha nincs, a szolgáltató [új naptárából]({page}) te is hozzáadhatod: a leírás a projekt oldalán van."
+      "description": "A következő évi naptár még nincs meg a közös gyűjteményben. Az integráció magától keresi, és amint bekerül, letölti; neked nem kell semmit tenned. Ha a szolgáltató [oldalán]({page}) már kint van, te is beküldheted: a leírás a projekt oldalán van."
     }
   }
 }
