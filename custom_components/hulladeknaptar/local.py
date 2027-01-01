@@ -46,6 +46,8 @@ class LocalSource:
     """The files of the integration, read once, and the newer ones of the towns in use."""
 
     key = LOCAL
+    name = ""
+    slug = None
     kinds = ()
     available = True
     last_sync = None
@@ -70,11 +72,11 @@ class LocalSource:
             if place:
                 await self._check_town(place.town)
 
-    async def async_prepare(self, town: str) -> bool:
-        """See if there is a newer file. False when there is only an old one."""
+    async def async_prepare(self, town: str) -> str | None:
+        """See if there is a newer file. An old one is not enough."""
         async with self._lock:
             await self._check_town(town)
-        return bool(self._years(town))
+        return None if self._years(town) else "cannot_connect"
 
     async def async_forget(self, town: str) -> None:
         """Delete the downloaded files of a town that is not in use any more."""

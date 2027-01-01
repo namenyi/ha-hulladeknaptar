@@ -8,16 +8,20 @@ from typing import Protocol
 
 from homeassistant.core import HomeAssistant, callback
 
+from .const import PROVIDER_SZELEKTIV
 from .local import LOCAL, async_get_local
 from .mohu import MOHU, MohuSource
 from .schedule import VERTIKAL, Place, YearCalendar
 from .source import async_get_source
+from .szelektiv import SzelektivSource
 
 
 class CalendarSource(Protocol):
     """A source of calendars. Its places may share it."""
 
     key: str
+    name: str  # who publishes the calendars; empty when it depends on the town
+    slug: str | None  # the address of the town's page, for the place to keep; known when the town is prepared
     kinds: Collection[str]  # those that every place of the source has, even in a year without a day
     online: bool  # False when new days only come with a new version of the integration
     available: bool
@@ -29,8 +33,8 @@ class CalendarSource(Protocol):
     async def async_check(self, place: Place | None = None) -> None:
         """See if there is anything new, for the place if there is one. Never fails: `available` tells whether it went well."""
 
-    async def async_prepare(self, town: str) -> bool:
-        """Get what is still missing for the setup of the town. False when it is not available."""
+    async def async_prepare(self, town: str) -> str | None:
+        """Get what is still missing for the setup of the town. What went wrong, as the key of a message; None if nothing."""
 
     def towns(self) -> Mapping[str, YearCalendar]:
         """The towns to choose from, each with the calendar to set it up by."""
@@ -45,10 +49,11 @@ class CalendarSource(Protocol):
         """When the bins have to be out on the day of the collection, like 5:00."""
 
 
-# When a town is in more than one, the first one is used
+# When a town is in more than one, the first one that can tell its days is used
 SOURCES: dict[str, Callable[[HomeAssistant], CalendarSource]] = {
     VERTIKAL: async_get_source,
     MOHU: MohuSource,
+    PROVIDER_SZELEKTIV: SzelektivSource,
     LOCAL: async_get_local,
 }
 

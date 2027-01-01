@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Collection, Mapping
 from datetime import datetime, timedelta
 from typing import Any
@@ -40,10 +41,11 @@ from .const import (
     DEFAULT_OPTIONS,
     DOMAIN,
     PAGE,
+    SZELEKTIV_LIST,
 )
 from .coordinator import async_load_bills, async_save_bills
 from .providers import SOURCES, CalendarSource, async_get
-from .schedule import VERTIKAL, Place, Question, YearCalendar
+from .schedule import Place, Question, YearCalendar
 
 REMINDERS = vol.Schema(
     {
@@ -82,8 +84,10 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         """Start empty."""
-        self._towns: dict[str, tuple[CalendarSource, YearCalendar]] = {}  # the source, and the calendar to set it up by
-        self._unavailable = False
+        self._towns: dict[str, list[CalendarSource]] = {}  # the sources of each, the preferred one first
+        self._missing: list[str] = []  # the online sources that are not available now
+        self._source: CalendarSource
+        self._calendar: YearCalendar
         self._town = ""
         self._street: str | None = None
         self._districts: list[str] = []
@@ -96,37 +100,40 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
         return OptionsFlow()
 
     async def _load_towns(self) -> None:
-        for key in SOURCES:
-            source = async_get(self.hass, key)
-            await source.async_check()
-            towns = source.towns()
-            self._unavailable |= key == VERTIKAL and not towns
-            for town, calendar in towns.items():
-                self._towns.setdefault(town, (source, calendar))
+        sources = [async_get(self.hass, key) for key in SOURCES]
+        await asyncio.gather(*(source.async_check() for source in sources))
+        self._missing = [source.name for source in sources if source.online and not source.towns()]
+        for source in sources:
+            for town in source.towns():
+                self._towns.setdefault(town, []).append(source)
 
-    @property
-    def _calendar(self) -> YearCalendar:
-        return self._towns[self._town][1]
+    async def _choose_town(self, town: str) -> str | None:
+        """Use the first source that can tell the days of the town. What went wrong with the preferred one, if none can."""
+        problems = []
+        for source in self._towns[town]:
+            if problem := await source.async_prepare(town):
+                problems.append(problem)
+                continue
+            self._town, self._source, self._calendar = town, source, source.towns()[town]
+            return None
+        return problems[0]
 
     @property
     def _place(self) -> Place:
-        return Place(self._town, self._street, tuple(self._districts), self._towns[self._town][0].key)
+        return Place(self._town, self._street, tuple(self._districts), self._source.key, self._source.slug)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The town."""
         errors = {}
         if not self._towns:
             await self._load_towns()
-            if self._unavailable:
-                errors["base"] = "vertikal_unavailable"
+            if self._missing:
+                errors["base"] = "unavailable"
         if user_input is not None and user_input.get(CONF_TOWN) not in self._towns:
             errors[CONF_TOWN] = "not_in_list"
-        elif user_input is not None and not await self._towns[user_input[CONF_TOWN]][0].async_prepare(user_input[CONF_TOWN]):
-            errors["base"] = "cannot_connect"
+        elif user_input is not None and (problem := await self._choose_town(user_input[CONF_TOWN])):
+            errors["base"] = problem
         elif user_input is not None:
-            self._town = user_input[CONF_TOWN]
-            source = self._towns[self._town][0]
-            self._towns[self._town] = (source, source.towns()[self._town])  # there may be a newer one now
             if not self._calendar.streets(self._town):
                 return await self._ask_districts()
             return await (self.async_step_street() if self._calendar.street_required else self.async_step_street_or_district())
@@ -134,7 +141,7 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=_choice(CONF_TOWN, sorted(self._towns, key=sort_key)),
             errors=errors,
-            description_placeholders={"page": PAGE},
+            description_placeholders={"page": PAGE, "szelektiv": SZELEKTIV_LIST, "missing": ", ".join(self._missing)},
         )
 
     async def async_step_street(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -191,7 +198,7 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             place = self._place
             return self.async_create_entry(title=place.name, data=place.as_data(), options={**DEFAULT_OPTIONS, **user_input})
-        out_by = self._towns[self._town][0].out_by(self._place)
+        out_by = self._source.out_by(self._place)
         return self.async_show_form(
             step_id="reminders",
             data_schema=self.add_suggested_values_to_schema(REMINDERS, {**DEFAULT_OPTIONS, CONF_MORNING_TIME: _before(out_by)}),

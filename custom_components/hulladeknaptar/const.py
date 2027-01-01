@@ -12,8 +12,14 @@ URL = "https://ugyfelszolgalat-vertikalgroup.hu/media/hulladeknaptar/data-{year}
 PAGE = "https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar"
 # The calendar files of the towns: a new one gets to the users without a new version of the integration
 CALENDAR_URL = "https://raw.githubusercontent.com/namenyi/ha-hulladeknaptar/main/custom_components/hulladeknaptar/calendars/{year}/{name}.yaml"
+SZELEKTIV_LIST = "https://szelektivkft.hu/telepulesek"
+SZELEKTIV_TOWN = "https://szelektivkft.hu/telepules/{slug}"
 UPDATE_INTERVAL = timedelta(hours=12)
 RETRY_INTERVAL = timedelta(hours=1)  # while the site is not available
+
+CONF_PROVIDER = "provider"  # missing from the places of VERTIKAL Group
+CONF_SLUG = "slug"
+PROVIDER_SZELEKTIV = "szelektiv"
 
 CONF_TOWN = "town"
 CONF_STREET = "street"

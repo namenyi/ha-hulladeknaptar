@@ -75,7 +75,7 @@ async def test_towns_of_both_sources(hass, source, local):
     result = await _start(hass)
     assert not result["errors"]
     [selector] = result["data_schema"].schema.values()
-    assert [option["value"] for option in selector.config["options"]] == ["Budaörs", "Egyfalva", "Körzetes", "Utcás"]
+    assert [option["value"] for option in selector.config["options"]] == ["Budaörs", "Egyfalva", "Körzetes", "Másfalva", "Utcás"]
 
 
 async def test_online_source_wins(hass, source, local):
@@ -126,7 +126,7 @@ async def test_setup_without_vertikal(hass, aioclient_mock, local):
     """The towns with a file can be added while the site is down."""
     aioclient_mock.get(URL.format(year=2027), exc=TimeoutError)
     result = await _start(hass)
-    assert result["errors"] == {"base": "vertikal_unavailable"}
+    assert result["errors"] == {"base": "unavailable"}
     result = await _next(hass, result, {"town": "Körzetes"})
     assert result["step_id"] == "street_or_district"
 

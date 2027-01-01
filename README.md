@@ -1,24 +1,43 @@
 # Hulladéknaptár – Home Assistant
 
 Hulladéknaptár a Home Assistantban: mikor és mit visznek legközelebb, emlékeztetővel és kártyával. Szinte egész Pest
-megyében működik, a naptárt magától frissíti. Ha feltöltöd a MOHU számládat, azt is megmutatja, mennyi lesz a következő.
+megyében és több mint ötven Heves, Nógrád és Jász-Nagykun-Szolnok megyei településen működik, a naptárt magától frissíti. Ha feltöltöd a MOHU számládat, azt is megmutatja, mennyi lesz a következő.
 
 ![A kártya sötét és világos témával](docs/card.webp)
 
 ## Hol működik?
 
-186 településen. A naptár háromféle helyről jöhet, a beállításnál ezzel nem kell foglalkoznod:
+241 településen. A naptár négyféle helyről jöhet, a beállításnál ezzel nem kell foglalkoznod:
 
 | Forrás | Települések | Meddig lát előre? |
 |---|---|---|
 | [VERTIKAL Group](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar), élőben | 20 település | egész évre |
 | [MOHU Budapest](https://mohubudapest.hu/hulladeknaptar-budaors), élőben | **Budaörs** | nagyjából öt hétre |
-| A szolgáltatók PDF-jeiből készült [közös gyűjtemény](docs/naptar-hozzaadasa.md) | 165 település | egész évre |
+| [Szelektív Nonprofit Kft.](https://szelektivkft.hu/telepulesek), élőben, a PDF-jeiből | 76 település | egész évre |
+| A szolgáltatók PDF-jeiből készült [közös gyűjtemény](docs/naptar-hozzaadasa.md) | 165 település, ebből 21 élőben is | egész évre |
 
 **VERTIKAL:** Csomád, Csörög, Erdőkertes, Gödöllő, Keszeg, Kisnémedi, Kosd, Őrbottyán, Penc, Rád, Szada, Sződ, Sződliget,
 Törökbálint, Vác, Vácduka, Vácegres, Váchartyán, Vácrátót és Veresegyház.
 
 **Budaörs:** a MOHU Budapest oldala utcánként adja meg a napokat, ezért itt az utcát is ki kell választani.
+
+**Szelektív Nonprofit Kft.:** azokon a településeken, ahol az egész településre ugyanaz a naptár érvényes. A napokat a
+szolgáltató PDF-jéből olvassa ki, a vegyes hulladékét a megadott hétköznapból számolja. Az ünnepek miatt áthelyezett
+vegyeshulladék-szállításokról nem tud, ha a naptárban nincsenek benne. Ha egy település naptárát nem érti biztosan, a közös
+gyűjtemény fájlját használja (például Aszódon és Turán); ahol az sincs, azt nem veszi fel (például Hatvan, Heves, Jászberény).
+
+<details>
+<summary><b>A Szelektív Nonprofit Kft. további 55 települése</b> (2027. január 1-jén)</summary>
+
+Alattyán, Apc, Átány, Bér, Boconád, Boldog, Buják, Csány, Csécse, Ecséd, Egyházasdengeleg, Erdőkürt, Erdőtarcsa, Erdőtelek,
+Erk, Héhalom, Heréd, Hevesvezekény, Hort, Jászágó, Jászalsószentgyörgy, Jászboldogháza, Jászdózsa, Jászfényszaru, Jászivány,
+Jászjákóhalma, Jászszentandrás, Jásztelek, Kál, Kálló, Kerekharaszt, Kisbágyon, Kömlő, Nagykökényes, Nagyréde, Nagyút,
+Palotás, Pély, Petőfibánya, Pusztamonostor, Rózsaszentmárton, Szarvasgede, Szirák, Szűcsi, Tarnabod, Tarnaörs,
+Tarnaszentmiklós, Tarnazsadány, Tenk, Tiszanána, Vámosgyörk, Vanyarc, Visznek, Zagyvaszántó, Zaránk.
+
+A választólistában a szolgáltató összes települése látszik. Ha a tiédnek még nincs fent a naptára, a beállítás ezt kiírja.
+
+</details>
 
 <details>
 <summary><b>A közös gyűjtemény 165 települése</b></summary>
@@ -164,18 +183,21 @@ naptár, javítási értesítést kapsz.
 **VERTIKAL:** az integráció a teljes naptárfájlt elmenti a Home Assistantban. 12 óránként megkérdezi a szervert, változott-e,
 és csak akkor tölti le újra. A következő évi fájlt decembertől keresi. Sem a települést, sem az utcát nem küldi el.
 
+**Szelektív Nonprofit Kft.:** az integráció 12 óránként megnézi a településed oldalát a szolgáltatónál, és akkor tölti le újra a
+PDF-et, ha új címre került, vagy ha a mentett egy hétnél régebbi. A következő évit decembertől keresi.
+
 **Budaörs:** az integráció 12 óránként a saját utcád napjait kérdezi le a
 [MOHU Budapest oldaláról](https://mohubudapest.hu/hulladeknaptar-budaors), vagyis az utca nevét elküldi neki. A már ismert
 napokat elmenti, de ezek kiesés esetén legfeljebb öt hétre elegendők.
 
-Ha a két élő forrás valamelyike nem érhető el, az integráció a mentett napokkal megy tovább, óránként újra próbálkozik, a
+Ha az élő források valamelyike nem érhető el, az integráció a mentett napokkal megy tovább, óránként újra próbálkozik, a
 kártya pedig kiírja, mikor volt az utolsó sikeres szinkron.
 
 ## Jó tudni
 
-Nem hivatalos projekt, nincs kapcsolatban a VERTIKAL Grouppal vagy a MOHU-val. A naptár a szolgáltatóké; eltérés
-esetén az ő naptáruk a mérvadó ([VERTIKAL](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar),
-[MOHU Budapest](https://www.mohubudapest.hu)).
+Nem hivatalos projekt, nincs kapcsolatban a VERTIKAL Grouppal, a Szelektív Nonprofit Kft.-vel vagy a MOHU-val. A naptár a
+szolgáltatóké; eltérés esetén az ő naptáruk a mérvadó ([VERTIKAL](https://ugyfelszolgalat-vertikalgroup.hu/hulladeknaptar),
+[Szelektív Nonprofit Kft.](https://szelektivkft.hu/telepulesek), [MOHU Budapest](https://www.mohubudapest.hu)).
 
 A kód és a képek [MIT licenc](LICENSE) alatt használhatók; ez a naptár adataira nem vonatkozik. A képen látható SULO a
 gyártó védjegye; a projektnek a céghez sincs köze.
