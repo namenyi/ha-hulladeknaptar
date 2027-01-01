@@ -131,3 +131,18 @@ szín a kártyán. A tesztek szólnak, ha valamelyik kimaradt.
 Ha egy szolgáltatónak letölthető, géppel olvasható naptára van, jobb azt bekötni: a [`providers.py`](../custom_components/hulladeknaptar/providers.py)
 írja le, mit kell tudnia egy forrásnak, a [`source.py`](../custom_components/hulladeknaptar/source.py) (VERTIKAL) a minta.
 Ha csak a következő hetek és csak utcánként kérdezhetők le, a [`mohu.py`](../custom_components/hulladeknaptar/mohu.py) (Budaörs).
+
+## Az új évi naptárak begyűjtése
+
+Decemberben és januárban a [`calendars.yml`](../.github/workflows/calendars.yml) naponta végignézi azokat a településeket,
+amelyeknek tavalyról van fájljuk, de az új évre még nincs (kézzel: `python tools/calendars/collect.py`). Amit talál, egyetlen
+pull requestbe gyűjti:
+
+- **Elkészült:** a `convert.py` értette a naptárt, és a körzetek ugyanazok, mint tavaly. Ezeket is át kell nézni.
+- **Kézzel kell elkészíteni:** a link megvan, de az elrendezést a program nem ismeri, vagy változtak a körzetek. A kész fájlt
+  ugyanarra az ágra tedd; a következő futás nem írja felül.
+- **Még nem találtam:** a cím is megváltozhatott, ezért december végén érdemes ezeket kézzel megkeresni.
+
+A címet a tavalyi fájl `# Forrás:` sorából találja ki, ezért oda a PDF teljes címe kerüljön. A repóban engedélyezni kell: *Settings
+→ Actions → General → Allow GitHub Actions to create and approve pull requests*. Ha a linken kívül még nincs egyetlen elkészült
+fájl sem, nem nyílik pull request, a lista a futás összefoglalójában látszik.
