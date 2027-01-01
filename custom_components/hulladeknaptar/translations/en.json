@@ -31,7 +31,7 @@
       },
       "reminders": {
         "title": "Reminders",
-        "description": "The bin has to be out by 5:00 on the day of the collection.",
+        "description": "The bin has to be out by {out_by} on the day of the collection.",
         "data": {
           "evening": "Remind on the evening before",
           "evening_time": "Time in the evening",
@@ -65,7 +65,7 @@
       },
       "reminders": {
         "title": "Reminders",
-        "description": "The bin has to be out by 5:00 on the day of the collection.",
+        "description": "The bin has to be out by {out_by} on the day of the collection.",
         "data": {
           "evening": "Remind on the evening before",
           "evening_time": "Time in the evening",

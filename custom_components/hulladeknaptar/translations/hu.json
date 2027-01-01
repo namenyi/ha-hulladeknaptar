@@ -31,7 +31,7 @@
       },
       "reminders": {
         "title": "Emlékeztetők",
-        "description": "A kukának a szállítás napján reggel 5:00-ig kint kell lennie.",
+        "description": "A kukának a szállítás napján reggel {out_by}-ig kint kell lennie.",
         "data": {
           "evening": "Emlékeztető előző este",
           "evening_time": "Esti időpont",
@@ -65,7 +65,7 @@
       },
       "reminders": {
         "title": "Emlékeztetők",
-        "description": "A kukának a szállítás napján reggel 5:00-ig kint kell lennie.",
+        "description": "A kukának a szállítás napján reggel {out_by}-ig kint kell lennie.",
         "data": {
           "evening": "Emlékeztető előző este",
           "evening_time": "Esti időpont",

@@ -22,7 +22,7 @@ const TEXT = {
     next: "Következő szállítás",
     and: " és ",
     in: (n) => (n === 0 ? "ma" : n === 1 ? "holnap" : `${n} nap múlva`),
-    by: "reggel 5:00-ig legyen kint",
+    by: (time) => `reggel ${time}-ig legyen kint`,
     tonight: "tedd ki ma este",
     none: "Nincs ismert szállítási nap",
     pick: "Válaszd ki a „Következő szállítás” szenzort",
@@ -50,7 +50,7 @@ const TEXT = {
     next: "Next collection",
     and: " and ",
     in: (n) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`),
-    by: "has to be out by 5:00",
+    by: (time) => `has to be out by ${time}`,
     tonight: "put it out tonight",
     none: "No known collection day",
     pick: "Choose the “Next collection” sensor",
@@ -275,7 +275,7 @@ class HulladeknaptarCard extends HTMLElement {
       line.append(name);
     });
     card.append(line);
-    card.append(el("div", "when", `${weekday(state.state)}, ${date(state.state)}${left ? ` · ${t.by}` : ""}`));
+    card.append(el("div", "when", `${weekday(state.state)}, ${date(state.state)}${left ? ` · ${t.by(state.attributes.out_by ?? "5:00")}` : ""}`));
     if (left === 1) card.append(el("div", "chip", t.tonight));
 
     if (!this._config.show_list) return footer();

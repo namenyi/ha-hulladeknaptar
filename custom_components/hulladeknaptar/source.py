@@ -15,7 +15,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
-from .const import DOMAIN, LOGGER, PAGE, URL, VERTIKAL_KINDS
+from .const import DOMAIN, LOGGER, OUT_BY, PAGE, URL, VERTIKAL_KINDS
 from .schedule import VERTIKAL, InvalidFile, Place, YearFile
 
 KEY: HassKey[Source] = HassKey(DOMAIN)
@@ -88,6 +88,10 @@ class Source:
     def credit(self, place: Place) -> tuple[str, str]:
         """Who publishes the days, and where."""
         return "VERTIKAL Group", PAGE
+
+    def out_by(self, place: Place) -> str:
+        """The same everywhere."""
+        return OUT_BY
 
     async def _load(self) -> None:
         if self._loaded:

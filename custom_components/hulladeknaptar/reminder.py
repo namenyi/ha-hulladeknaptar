@@ -33,8 +33,8 @@ TEXT = {
         "uveg": "üveg",
         "zold": "zöldhulladék",
         "fenyo": "fenyőfa",
-        "evening": ("Holnap viszik: {kinds}", "Tedd ki ma este, legkésőbb reggel 5:00-ig kint kell lennie."),
-        "morning": ("Ma viszik: {kinds}", "Ha még nincs kint, most tedd ki: 5:00-ig kint kell lennie."),
+        "evening": ("Holnap viszik: {kinds}", "Tedd ki ma este, legkésőbb reggel {out_by}-ig kint kell lennie."),
+        "morning": ("Ma viszik: {kinds}", "Ha még nincs kint, most tedd ki: {out_by}-ig kint kell lennie."),
     },
     "en": {
         "vegyes": "general waste",
@@ -44,8 +44,8 @@ TEXT = {
         "uveg": "glass",
         "zold": "garden waste",
         "fenyo": "Christmas tree",
-        "evening": ("Collected tomorrow: {kinds}", "Put it out tonight: it has to be out by 5:00."),
-        "morning": ("Collected today: {kinds}", "Put it out now if it is not out yet: it has to be out by 5:00."),
+        "evening": ("Collected tomorrow: {kinds}", "Put it out tonight: it has to be out by {out_by}."),
+        "morning": ("Collected today: {kinds}", "Put it out now if it is not out yet: it has to be out by {out_by}."),
     },
 }
 
@@ -77,7 +77,9 @@ async def async_remind(hass: HomeAssistant, entry: HulladekConfigEntry, which: s
     """Send to every chosen device; without one, or if none took it, show it in Home Assistant."""
     text = TEXT["hu" if hass.config.language.startswith("hu") else "en"]
     title, message = text[which]
+    coordinator = entry.runtime_data
     title = title.format(kinds=", ".join(text[k] for k in kinds))
+    message = message.format(out_by=coordinator.source.out_by(coordinator.place))
     sent = False
     for target in entry.options.get(CONF_TARGETS, []):
         try:

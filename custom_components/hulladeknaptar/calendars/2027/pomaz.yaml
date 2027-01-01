@@ -2,11 +2,11 @@
 # A januári és februári „zöldhulladék” nap a naptár szerint csak fenyőfa, ezért itt fenyo.
 # Kézzel javítva: a két beosztásban eltérően írt utcanevek és a nyilvánvaló elírások. Ahol az utca nincs mindkét
 # listában, vagy több körzetben is szerepel, a beállítás rákérdez.
-# A naptár szerint itt reggel 4 óráig kell kitenni a kukát, nem 5-ig.
 town: Pomáz
 year: 2027
 provider: MOHU Budapest
 page: https://www.mohubudapest.hu
+out_by: "4:00"
 zonings:
   - name: Vegyes hulladék
     districts:

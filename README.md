@@ -48,8 +48,6 @@ A gyűjteménybe bekerülő javításokat és új évi naptárakat az integráci
 - **Göd és Dunakeszi** még hiányzik.
 - **Érdnél** nincsenek szelektív napok, mert a szolgáltató csak címkeresős térképen adja meg őket.
 - Ahol a naptár nem írja le utcánként a napokat (például Solymáron, Diósdon vagy Dabason), ott a beállítás a napot kérdezi.
-- **Pomázon és Szentendrén** már reggel 4:00-ra kint kell lennie a kukának, a kártya és az értesítések viszont mindenhol 5:00-t
-  írnak. Itt a reggeli emlékeztetőt állítsd 4:00 elé. Százhalombattán 6:00 a határidő.
 
 **Nincs köztük a tiéd?** [Add hozzá](docs/naptar-hozzaadasa.md): elég hozzá a szolgáltató PDF-je vagy szöveges naptára.
 
@@ -73,7 +71,7 @@ Több helyet is felvehetsz. Az emlékeztetők később az integráció *Beállí
 - **Szenzorok:** a következő szállítás, az egyes fajták következő napja, élő forrásnál az utolsó szinkron
   ideje.
 - **Naptár** a szállítási napokkal.
-- **Emlékeztetők:** előző este (18:00) és a szállítás reggelén (4:45), a kiválasztott eszközökre. Eszköz nélkül a Home
+- **Emlékeztetők:** előző este (19:00), és ha bekapcsolod, a szállítás reggelén is, a kiválasztott eszközökre. Eszköz nélkül a Home
   Assistantban jelenik meg az értesítés.
 - **Várható számla**, ha feltöltöttél legalább egy számlát: [lásd lent](#számlák).
 - **Kártya**, külön telepítés nélkül. Yamlben:

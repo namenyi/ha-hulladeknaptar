@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .calendar_file import TownCalendar, file_name
-from .const import CALENDAR_URL, DOMAIN, LOGGER, RETRY_INTERVAL
+from .const import CALENDAR_URL, DOMAIN, LOGGER, OUT_BY, RETRY_INTERVAL
 from .schedule import InvalidFile, Place
 
 LOCAL = "local"
@@ -159,6 +159,11 @@ class LocalSource:
         """Who publishes the days, and where. From an old calendar too, until there is a new one."""
         years = (self._towns or {}).get(place.town)
         return (years[max(years)].provider, years[max(years)].page) if years else ("", "")
+
+    def out_by(self, place: Place) -> str:
+        """When the bins have to be out: this year's, or the newest there is."""
+        years = (self._towns or {}).get(place.town)
+        return (years.get(dt_util.now().year) or years[max(years)]).out_by if years else OUT_BY
 
 
 @callback

@@ -33,6 +33,7 @@ town: Mintafalva
 year: 2027
 provider: Minta Kft. # aki a naptárt kiadja; ez látszik forrásként
 page: https://example.com/hulladeknaptar
+out_by: "4:00" # csak ha nem reggel 5:00-ig kell kitenni a kukát; idézőjelben
 collections:
   vegyes:
     weekly: kedd

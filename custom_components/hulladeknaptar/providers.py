@@ -41,6 +41,9 @@ class CalendarSource(Protocol):
     def credit(self, place: Place) -> tuple[str, str]:
         """Who publishes the days, and where."""
 
+    def out_by(self, place: Place) -> str:
+        """When the bins have to be out on the day of the collection, like 5:00."""
+
 
 # When a town is in more than one, the first one is used
 SOURCES: dict[str, Callable[[HomeAssistant], CalendarSource]] = {

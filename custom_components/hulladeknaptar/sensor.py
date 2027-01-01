@@ -56,6 +56,7 @@ class NextSensor(HulladekEntity, SensorEntity):
             "days_left": (pickup.day - today).days if pickup else None,
             "kinds": pickup.kinds if pickup else [],
             "dates": {kind: day.isoformat() for kind, day in dates.items() if day},
+            "out_by": self.coordinator.source.out_by(self.coordinator.place),
             "source_available": self.coordinator.source.available,
             "last_sync": self.coordinator.source.last_sync,
         }

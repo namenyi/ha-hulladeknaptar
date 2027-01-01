@@ -1,11 +1,11 @@
 # Forrás: a Dunanett „2027. évi hulladéknaptár-Százhalombatta” című PDF-je (szakom.hu)
 # A januári „zöldhulladék” nap a naptár szerint csak fenyőfa, ezért itt fenyo.
-# A naptár szerint itt reggel 6 óráig kell kitenni a kukát.
 # A naptár nem írja, mikor viszik a január 1-jei (péntek) vegyest, ezért itt a rendes napján áll.
 town: Százhalombatta
 year: 2027
 provider: Dunanett Nonprofit Kft.
 page: http://szakom.hu
+out_by: "6:00"
 zonings:
   - name: Vegyes hulladék
     districts:
