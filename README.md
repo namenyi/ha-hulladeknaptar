@@ -43,6 +43,10 @@ Váckisújfalu, Vácszentlászló, Valkó, Vámosmikola, Vasad, Vecsés, Verőce
 
 A gyűjteménybe bekerülő javításokat és új évi naptárakat az integráció magától letölti; új kiadás csak új településhez kell.
 
+**Budapesten laksz?** Ez az integráció a fővárost nem ismeri. Oda az
+[FKF Budapest Garbage Collection](https://github.com/amaximus/fkf-garbage-collection) való: cím alapján mutatja a szállítási
+napokat, és Budaörsön is használható. Független projekt, a hibáit ott jelezd.
+
 **Amire figyelj:**
 
 - **Göd és Dunakeszi** még hiányzik.
