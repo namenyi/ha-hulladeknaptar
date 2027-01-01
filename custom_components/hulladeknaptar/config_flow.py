@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping
+from datetime import datetime, timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -53,6 +54,11 @@ REMINDERS = vol.Schema(
         vol.Optional(CONF_TARGETS): EntitySelector(EntitySelectorConfig(domain="notify", multiple=True)),
     }
 )
+
+
+def _before(out_by: str) -> str:
+    """The time of the morning reminder to offer: a quarter of an hour before the bins have to be out."""
+    return (datetime.strptime(out_by, "%H:%M") - timedelta(minutes=15)).strftime("%H:%M:%S")
 
 
 def _choice(field: str, options: Collection[str], labels: Mapping[str, str] | None = None) -> vol.Schema:
@@ -185,8 +191,11 @@ class HulladekConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             place = self._place
             return self.async_create_entry(title=place.name, data=place.as_data(), options={**DEFAULT_OPTIONS, **user_input})
+        out_by = self._towns[self._town][0].out_by(self._place)
         return self.async_show_form(
-            step_id="reminders", data_schema=self.add_suggested_values_to_schema(REMINDERS, DEFAULT_OPTIONS)
+            step_id="reminders",
+            data_schema=self.add_suggested_values_to_schema(REMINDERS, {**DEFAULT_OPTIONS, CONF_MORNING_TIME: _before(out_by)}),
+            description_placeholders={"out_by": out_by},
         )
 
 
@@ -215,7 +224,12 @@ class OptionsFlow(OptionsFlowWithReload):
         if user_input is not None:
             return self.async_create_entry(data={CONF_TARGETS: [], **user_input})
         current = {**DEFAULT_OPTIONS, **self.config_entry.options}
-        return self.async_show_form(step_id="reminders", data_schema=self.add_suggested_values_to_schema(REMINDERS, current))
+        place = Place.from_data(self.config_entry.data)
+        return self.async_show_form(
+            step_id="reminders",
+            data_schema=self.add_suggested_values_to_schema(REMINDERS, current),
+            description_placeholders={"out_by": async_get(self.hass, place.source).out_by(place)},
+        )
 
     async def async_step_bill(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the PDF."""

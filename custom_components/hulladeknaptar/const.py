@@ -29,10 +29,12 @@ CONF_EVENING_TIME = "evening_time"
 CONF_MORNING = "morning"
 CONF_MORNING_TIME = "morning_time"
 CONF_TARGETS = "targets"
+# Where the calendar does not tell when the bins have to be out
+OUT_BY = "5:00"
 DEFAULT_OPTIONS = {
     CONF_EVENING: True,
-    CONF_EVENING_TIME: "18:00:00",
-    CONF_MORNING: True,
+    CONF_EVENING_TIME: "19:00:00",
+    CONF_MORNING: False,
     CONF_MORNING_TIME: "04:45:00",
     CONF_TARGETS: [],
 }

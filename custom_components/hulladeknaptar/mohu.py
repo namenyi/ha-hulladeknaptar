@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
-from .const import LOGGER
+from .const import LOGGER, OUT_BY
 from .schedule import Days, InvalidFile, Place, PlaceNotFound, Question
 
 MOHU = "mohu"
@@ -156,3 +156,7 @@ class MohuSource:
     def credit(self, place: Place) -> tuple[str, str]:
         """Who publishes the days, and where."""
         return "MOHU Budapest", MOHU_PAGE
+
+    def out_by(self, place: Place) -> str:
+        """The same everywhere."""
+        return OUT_BY

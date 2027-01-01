@@ -15,10 +15,11 @@ import unicodedata
 
 import yaml
 
-from .const import KINDS
+from .const import KINDS, OUT_BY
 from .schedule import Days, InvalidFile, Place, PlaceNotFound, Question
 
 WEEKDAYS = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
+TIME = re.compile(r"(1?\d|2[0-3]):[0-5]\d")
 SECTION = re.compile(r"(.+?)\s*\((.+)\)")
 
 
@@ -83,7 +84,10 @@ class TownCalendar:
     def __init__(self, data: Any) -> None:
         """Check the content of the file and index it."""
         fields = _fields(
-            data, "file", {"town": str, "year": int, "provider": str, "page": str}, {"collections": dict, "zonings": list}
+            data,
+            "file",
+            {"town": str, "year": int, "provider": str, "page": str},
+            {"out_by": str, "collections": dict, "zonings": list},
         )
         self.town: str = fields["town"]
         self.year: int = fields["year"]
@@ -93,6 +97,9 @@ class TownCalendar:
             raise InvalidFile(f"file: year: {self.year}")
         if not self.page.startswith(("https://", "http://")):
             raise InvalidFile("file: page: expected a web address")
+        self.out_by: str = fields.get("out_by", OUT_BY)
+        if not TIME.fullmatch(self.out_by):
+            raise InvalidFile(f'file: out_by: {self.out_by}: expected a time, like "4:00"')
         self.zonings: list[Zoning] = []
         if "collections" in fields:
             self.zonings.append(Zoning(self.town, [District("", self._days(fields["collections"], "file"), {})]))

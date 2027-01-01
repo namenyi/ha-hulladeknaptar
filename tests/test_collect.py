@@ -77,6 +77,13 @@ def test_szelektiv_link():
     assert collect.szelektiv_link(page, 2028) is None
 
 
+def test_out_by_is_kept(folder, pdf):
+    path = folder / "2027/minta.yaml"
+    path.write_text(path.read_text(encoding="utf-8") + 'out_by: "4:00"\n', encoding="utf-8")
+    assert "4:00" in _collect(folder).notes[0]
+    assert "out_by: '4:00'\n" in (folder / "2028/minta.yaml").read_text(encoding="utf-8")
+
+
 def test_done(folder, pdf):
     assert _collect(folder).state == collect.DONE
     text = (folder / "2028/minta.yaml").read_text(encoding="utf-8")

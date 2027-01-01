@@ -77,6 +77,8 @@ def test_not_found(place):
     ("text", "message"),
     [
         ("", "expected keys and values"),
+        (LOCAL_FILE + 'out_by: "25:00"', "expected a time"),
+        (LOCAL_FILE + "out_by: 4:00", "out_by: expected a non-empty str"),  # YAML reads it as a number without quotes
         ("a: [", "not a valid YAML"),
         (HEAD, "neither collections nor zonings"),
         (HEAD + "colections: {}", "unknown key: colections"),

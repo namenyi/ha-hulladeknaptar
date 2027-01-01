@@ -166,6 +166,8 @@ def make(town: str, url: str, content: bytes, year: int, before) -> tuple[str, l
         except Exception as err:  # a damaged or an unusual PDF can fail in any way
             print(f"{town}: {type(err).__name__}: {err}", file=sys.stderr)
             raise convert.NotUnderstood("ezt az elrendezést a program nem ismeri") from err
+    if before.out_by != convert.calendar_file.OUT_BY:  # convert.py does not read it
+        data = {k: data[k] for k in ("town", "year", "provider", "page")} | {"out_by": before.out_by} | data
     result = f"# Forrás: {url}\n{MADE_BY}\n{convert.dump(data)}"
     calendar = convert.calendar_file.TownCalendar.from_text(result)
     if (calendar.town, calendar.year) != (town, year):
@@ -175,7 +177,9 @@ def make(town: str, url: str, content: bytes, year: int, before) -> tuple[str, l
     kinds, old = ({k for z in c.zonings for d in z.districts for k in d.days} for c in (calendar, before))
     if kinds != old:
         raise convert.NotUnderstood(f"más hulladékfajták, mint tavaly: {', '.join(sorted(kinds ^ old))}")
-    return result, convert.remarks(calendar)
+    changed = calendar.out_by != convert.calendar_file.OUT_BY
+    note = [f"a {calendar.out_by}-s kitételi határidő a tavalyi fájlból való"] if changed else []
+    return result, note + convert.remarks(calendar)
 
 
 def collect(path: Path, finder: Finder) -> Result:

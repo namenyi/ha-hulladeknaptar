@@ -2,13 +2,13 @@
 # A januári és februári „zöldhulladék” nap a naptár szerint csak fenyőfa, ezért itt fenyo.
 # Kézzel javítva: a két beosztásban eltérően írt utcanevek és a nyilvánvaló elírások. Ahol az utca nincs mindkét
 # listában, vagy több körzetben is szerepel, a beállítás rákérdez.
-# A naptár szerint itt reggel 4 óráig kell kitenni a kukát, nem 5-ig.
 # Kézzel javítva: a H1–H3, K1–K3 és SZ1–SZ3 februári szelektív napjai (2, 16; 3, 17; 4, 18) egy nappal elcsúsztak, nem a
 # kiírt hétköznapra esnek; itt 1, 15; 2, 16; 3, 17 van. Az SZ2–SZ4 zöldhulladéknál szeptember 1. a naptárban sincs.
 town: Szentendre
 year: 2027
 provider: MOHU Budapest
 page: https://www.mohubudapest.hu
+out_by: "4:00"
 zonings:
   - name: Vegyes hulladék
     districts:

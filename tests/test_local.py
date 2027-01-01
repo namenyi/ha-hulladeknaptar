@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.hulladeknaptar.const import CALENDAR_URL, DEFAULT_OPTIONS, DOMAIN, KINDS, URL
 from custom_components.hulladeknaptar.reminder import TEXT
@@ -239,6 +239,30 @@ async def test_downloads_go_with_the_last_place(hass, aioclient_mock, place, has
     assert "hulladeknaptar.calendars" in hass_storage
     await hass.config_entries.async_remove(place.entry_id)
     assert "hulladeknaptar.calendars" not in hass_storage
+
+
+async def test_out_by(hass, source, local, freezer):
+    """The time of the town is offered for the reminder, and shown everywhere."""
+    local.write_text(LOCAL_FILE.replace("collections:\n  fenyo", 'out_by: "4:00"\ncollections:\n  fenyo'), encoding="utf-8")
+    result = await _next(hass, await _start(hass), {"town": "Körzetes"})
+    result = await _next(hass, result, {"street": "Fő utca"})
+    assert result["description_placeholders"] == {"out_by": "4:00"}
+    offered = {str(key): (key.description or {}).get("suggested_value") for key in result["data_schema"].schema}
+    assert (offered["evening"], offered["evening_time"]) == (True, "19:00:00")
+    assert (offered["morning"], offered["morning_time"]) == (False, "03:45:00")
+    result = await _next(hass, result, {**REMINDERS, "morning_time": "03:45:00"})
+    await hass.async_block_till_done()
+    entry = result["result"]
+    state = hass.states.get(er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_next"))
+    assert state.attributes["out_by"] == "4:00"
+    freezer.move_to("2027-01-05 19:00:00+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    [shown] = hass.data["persistent_notification"].values()
+    assert shown["message"] == "Put it out tonight: it has to be out by 4:00."
+    options = hass.config_entries.options
+    form = await options.async_configure((await options.async_init(entry.entry_id))["flow_id"], {"next_step_id": "reminders"})
+    assert form["description_placeholders"] == {"out_by": "4:00"}
 
 
 async def test_street_disappears(hass, place, local, freezer):
