@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 import re
 from typing import Any
+import unicodedata
 
 import yaml
 
@@ -196,6 +197,12 @@ class TownCalendar:
                 raise PlaceNotFound(place.name)
             days |= found[0].days
         return days
+
+
+def file_name(town: str) -> str:
+    """The name of a town's file, without the extension."""
+    plain = unicodedata.normalize("NFKD", town.lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
 
 
 _BASE = str.maketrans("áéíóöőúüű", "aeiooouuu")
